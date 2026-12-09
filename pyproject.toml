@@ -1,0 +1,11 @@
+[project]
+name = "orivane-isra"
+version = "1.0.0"
+description = "Démonstration d'un processus complet d'Information Security Risk Assessment."
+requires-python = ">=3.12"
+dependencies = [
+    "Django==5.2.18",
+    "openpyxl==3.1.5",
+    "psycopg[binary]>=3.2,<4",
+    "pypdf==6.20.1",
+]

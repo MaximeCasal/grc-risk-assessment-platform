@@ -4,7 +4,8 @@ import math
 from pathlib import Path
 from django.contrib.auth.models import User
 from django.core.management import call_command
-from django.test import SimpleTestCase, TestCase
+from django.core.management.base import CommandError
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from openpyxl import load_workbook
@@ -275,7 +276,7 @@ class BOScoringV4AdditionalTests(SimpleTestCase):
 class IsraAcceptanceTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        call_command("seed_demo", verbosity=0)
+        call_command("seed_demo", confirm_reset=True, verbosity=0)
 
     def setUp(self):
         self.bo = User.objects.get(username="demo_bo")
@@ -293,12 +294,21 @@ class IsraAcceptanceTests(TestCase):
         )
 
     def test_seed_contains_no_evaluation_or_assignment_history(self):
-        call_command("seed_demo", verbosity=0)
+        call_command("seed_demo", confirm_reset=True, verbosity=0)
         self.assertFalse(Campaign.objects.exists())
         self.assertFalse(Assignment.objects.exists())
         self.assertFalse(Answer.objects.exists())
         self.assertEqual(QuestionnaireTemplate.objects.count(), 3)
         self.assertEqual(User.objects.filter(username__startswith="demo_").count(), 10)
+
+    def test_seed_refuses_to_reset_without_explicit_confirmation(self):
+        before = (Application.objects.count(), Campaign.objects.count(), Answer.objects.count())
+        with self.assertRaises(CommandError):
+            call_command("seed_demo", verbosity=0)
+        self.assertEqual(
+            (Application.objects.count(), Campaign.objects.count(), Answer.objects.count()),
+            before,
+        )
 
     def test_complete_questionnaires_and_category_distribution(self):
         bo = QuestionnaireTemplate.objects.get(questionnaire_type="BO", source_version="V4")
@@ -416,7 +426,7 @@ class IsraAcceptanceTests(TestCase):
         self.assertEqual(bc_row[4], "Q-012")
 
     def test_analyst_can_create_campaign_and_assign_questionnaire(self):
-        call_command("seed_demo", verbosity=0)
+        call_command("seed_demo", confirm_reset=True, verbosity=0)
         app = Application.objects.get(code="APP-001")
         analyst = User.objects.get(username="demo_grc")
         bo = User.objects.get(username="demo_bo")
@@ -695,3 +705,18 @@ class IsraAcceptanceTests(TestCase):
         self.assertContains(response, reverse("login"))
         self.assertContains(response, "Se connecter")
         self.assertNotContains(response, "Accéder à la démonstration")
+
+    @override_settings(DEMO_READ_ONLY=True)
+    def test_public_read_only_mode_keeps_login_but_blocks_demo_changes(self):
+        self.client.logout()
+        login = self.client.post(reverse("login"), {
+            "username": "demo_grc", "password": "OrivaneDemo!2026",
+        })
+        self.assertEqual(login.status_code, 302)
+        before = RiskScenario.objects.count()
+        response = self.client.post(
+            reverse("scenario_create", args=[self.campaign.pk]),
+            {"reference": "BLOCKED", "title": "Ne doit pas être créé"},
+        )
+        self.assertRedirects(response, reverse("home"))
+        self.assertEqual(RiskScenario.objects.count(), before)

@@ -36,7 +36,7 @@ Ouvrir ensuite :
 - présentation : `http://127.0.0.1:8000/` ;
 - connexion directe : `http://127.0.0.1:8000/connexion/`.
 
-Il ne faut pas exécuter `python manage.py seed_demo` pour un lancement normal : cette commande réinitialise volontairement le référentiel et supprime les campagnes, attributions, réponses, demandes d’aide, scénarios et appréciations existants.
+Il ne faut pas exécuter `python manage.py seed_demo --confirm-reset` pour un lancement normal : cette commande réinitialise volontairement le référentiel et supprime les campagnes, attributions, réponses, demandes d’aide, scénarios et appréciations existants. Sans le drapeau explicite `--confirm-reset`, la commande refuse de s’exécuter.
 
 ## Configuration
 
@@ -122,6 +122,12 @@ Voir également :
 - Les résultats BO et IT V4 soumis sont historisés avec la version du modèle de calcul.
 - Les exports XLSX neutralisent les préfixes pouvant être interprétés comme des formules Excel.
 
+## Déploiement sur Vercel
+
+L’application est préparée pour un déploiement Vercel avec PostgreSQL, sans modification automatique des données pendant les builds. Le guide complet couvre la configuration, l’import sécurisé des données actuelles et la liaison avec le portfolio.
+
+Voir [`docs/DEPLOYMENT_VERCEL.md`](docs/DEPLOYMENT_VERCEL.md).
+
 ## Commandes de gestion
 
 Appliquer les évolutions de structure sans réinitialiser les données :
@@ -147,7 +153,7 @@ Une campagne précise peut être ciblée avec `--campaign-id <id>`. La commande 
 Réinitialisation destructive, à utiliser uniquement pour reconstruire volontairement une base vide de démonstration :
 
 ```powershell
-python manage.py seed_demo
+python manage.py seed_demo --confirm-reset
 ```
 
 ## Architecture
@@ -168,7 +174,7 @@ python manage.py test
 python manage.py check --deploy
 ```
 
-La suite comporte actuellement 39 tests. Elle couvre notamment les imports, les calculs BO et IT V4, les règles de visibilité, les permissions, la soumission, les instantanés de résultats, les exports XLSX, les scénarios, la clôture des campagnes, la modification limitée à la dernière campagne terminée et le retour vers la connexion après déconnexion.
+La suite comporte actuellement 41 tests. Elle couvre notamment les imports, les calculs BO et IT V4, les règles de visibilité, les permissions, la soumission, les instantanés de résultats, les exports XLSX, les scénarios, la clôture des campagnes, les protections contre une réinitialisation accidentelle, le mode de démonstration publique en lecture seule, la modification limitée à la dernière campagne terminée et le retour vers la connexion après déconnexion.
 
 ## Limites actuelles
 

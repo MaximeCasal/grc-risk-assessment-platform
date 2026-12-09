@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
@@ -15,7 +16,10 @@ from .services import (applicable_questions, build_export, calculate_results, is
 
 
 def home(request):
-    return render(request, "assessments/home.html", {"applications": Application.objects.all()[:10]})
+    return render(request, "assessments/home.html", {
+        "applications": Application.objects.all()[:10],
+        "portfolio_url": settings.PORTFOLIO_URL,
+    })
 
 
 def _latest_closed_campaign_id(application_id):

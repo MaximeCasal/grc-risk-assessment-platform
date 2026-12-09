@@ -1,5 +1,5 @@
 from django.contrib.auth.models import User
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from assessments.models import (
@@ -14,8 +14,19 @@ from assessments.reference_data import APPLICATIONS
 class Command(BaseCommand):
     help = "Initialise le référentiel Orivane et les questionnaires, dont BO V4, sans données d’évaluation."
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--confirm-reset",
+            action="store_true",
+            help="Confirme la suppression des évaluations et réponses existantes.",
+        )
+
     @transaction.atomic
-    def handle(self, *args, **kwargs):
+    def handle(self, *args, **options):
+        if not options["confirm_reset"]:
+            raise CommandError(
+                "Commande destructive refusée. Utilisez --confirm-reset uniquement après sauvegarde."
+            )
         for model in [
             Answer, HelpRequest, RiskConclusion, RiskScenario, Assignment, Campaign,
             Choice, Question, Section, QuestionnaireTemplate, Category, Application,

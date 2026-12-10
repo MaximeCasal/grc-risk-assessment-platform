@@ -64,6 +64,14 @@ DJANGO_DEMO_READ_ONLY=1
 
 Les visiteurs peuvent se connecter, naviguer dans les campagnes, consulter les résultats et utiliser les exports. Les requêtes modifiant les données sont bloquées. Utiliser `0` uniquement pour rendre le workflow partagé entièrement interactif.
 
+Lorsque ce mode est actif, l’application renforce aussi la protection :
+
+- les sessions d’authentification sont conservées dans des cookies signés plutôt que dans la table `django_session` ;
+- la date `last_login` n’est pas mise à jour ;
+- la connexion PostgreSQL impose `default_transaction_read_only=on`, ce qui bloque une écriture qui échapperait à la couche HTTP.
+
+La version locale n’active pas ce mode par défaut. Chaque personne qui clone le dépôt travaille donc sur sa propre copie de `db.sqlite3`, sans toucher à la démonstration publique.
+
 ## Liaison avec le portfolio
 
 Après le déploiement :

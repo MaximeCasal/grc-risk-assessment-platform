@@ -43,6 +43,11 @@ for vercel_host in filter(None, (
 PORTFOLIO_URL = os.environ.get("PORTFOLIO_URL", "").strip()
 DEMO_READ_ONLY = env_bool("DJANGO_DEMO_READ_ONLY")
 
+# A public read-only demo must not create server-side session rows. Signed
+# cookies keep authentication available without writing to PostgreSQL.
+if DEMO_READ_ONLY:
+    SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
+
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
@@ -72,6 +77,12 @@ if os.environ.get("DATABASE_URL"):
         for key, values in urllib.parse.parse_qs(database_url.query).items()
         if key not in {"pgbouncer"}
     }
+    if DEMO_READ_ONLY:
+        existing_options = database_options.get("options", "").strip()
+        database_options["options"] = " ".join(filter(None, (
+            existing_options,
+            "-c default_transaction_read_only=on",
+        )))
     DATABASES = {"default": {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": database_url.path.lstrip("/"),

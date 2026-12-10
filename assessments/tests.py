@@ -2,13 +2,16 @@ from io import BytesIO
 import json
 import math
 from pathlib import Path
-from django.contrib.auth.models import User
+from django.contrib.auth.models import User, update_last_login
+from django.contrib.auth.signals import user_logged_in
+from django.contrib.sessions.models import Session
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from openpyxl import load_workbook
+from .apps import disable_last_login_updates
 from .bo_scoring import score_bo
 from .bo_scoring_v4 import load_bo_v4_registry, score_bo_v4
 from .it_app_scoring_v4 import (EXPECTED_FAMILIES, EXPECTED_SCALES,
@@ -706,17 +709,41 @@ class IsraAcceptanceTests(TestCase):
         self.assertContains(response, "Se connecter")
         self.assertNotContains(response, "Accéder à la démonstration")
 
-    @override_settings(DEMO_READ_ONLY=True)
+    @override_settings(
+        DEMO_READ_ONLY=True,
+        SESSION_ENGINE="django.contrib.sessions.backends.signed_cookies",
+    )
     def test_public_read_only_mode_keeps_login_but_blocks_demo_changes(self):
-        self.client.logout()
-        login = self.client.post(reverse("login"), {
-            "username": "demo_grc", "password": "OrivaneDemo!2026",
-        })
-        self.assertEqual(login.status_code, 302)
-        before = RiskScenario.objects.count()
-        response = self.client.post(
-            reverse("scenario_create", args=[self.campaign.pk]),
-            {"reference": "BLOCKED", "title": "Ne doit pas être créé"},
-        )
-        self.assertRedirects(response, reverse("home"))
-        self.assertEqual(RiskScenario.objects.count(), before)
+        disable_last_login_updates()
+        try:
+            self.client.logout()
+            sessions_before = Session.objects.count()
+            last_login_before = self.analyst.last_login
+            login = self.client.post(reverse("login"), {
+                "username": "demo_grc", "password": "OrivaneDemo!2026",
+            })
+            self.assertEqual(login.status_code, 302)
+            self.analyst.refresh_from_db()
+            self.assertEqual(self.analyst.last_login, last_login_before)
+            self.assertEqual(Session.objects.count(), sessions_before)
+
+            scenarios_before = RiskScenario.objects.count()
+            response = self.client.post(
+                reverse("scenario_create", args=[self.campaign.pk]),
+                {"reference": "BLOCKED", "title": "Ne doit pas être créé"},
+            )
+            self.assertRedirects(response, reverse("home"))
+            self.assertEqual(RiskScenario.objects.count(), scenarios_before)
+
+            self.client.logout()
+            login = self.client.post(reverse("login"), {
+                "username": "demo_bo", "password": "OrivaneDemo!2026",
+            })
+            self.assertEqual(login.status_code, 302)
+            seen_before = list(self.assignment.seen_question_ids)
+            response = self.client.get(reverse("questionnaire", args=[self.assignment.pk]))
+            self.assertEqual(response.status_code, 200)
+            self.assignment.refresh_from_db()
+            self.assertEqual(self.assignment.seen_question_ids, seen_before)
+        finally:
+            user_logged_in.connect(update_last_login, dispatch_uid="update_last_login")

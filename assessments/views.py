@@ -267,7 +267,7 @@ def questionnaire(request, pk):
         messages.success(request, "Brouillon enregistré.")
         return redirect("questionnaire", pk=pk)
     applicable = applicable_questions(assignment)
-    if assignment.status == Assignment.NOT_STARTED:
+    if assignment.status == Assignment.NOT_STARTED and not settings.DEMO_READ_ONLY:
         assignment.seen_question_ids = [q.id for q in applicable]; assignment.save(update_fields=["seen_question_ids"])
     answer_map = {a.question_id: a for a in assignment.answers.all()}
     grouped = []
@@ -364,7 +364,8 @@ def scenario_delete(request, pk):
 @transaction.atomic
 def conclusion_create(request, pk):
     if not is_analyst(request.user): raise PermissionDenied
-    campaign = get_object_or_404(Campaign.objects.select_for_update(), pk=pk)
+    campaigns = Campaign.objects.select_for_update() if request.method == "POST" else Campaign.objects.all()
+    campaign = get_object_or_404(campaigns, pk=pk)
     if not _campaign_can_receive_conclusion(campaign):
         raise PermissionDenied("Seule la dernière campagne terminée peut recevoir une appréciation révisée.")
     form = ConclusionForm(request.POST or None)

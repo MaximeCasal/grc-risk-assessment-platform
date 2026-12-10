@@ -7,7 +7,7 @@ from django.shortcuts import redirect
 class DemoReadOnlyMiddleware:
     """Protect a shared portfolio demo while keeping login and browsing available."""
 
-    allowed_paths = {"/connexion/", "/deconnexion/"}
+    allowed_paths = {"/switch-user/", "/connexion/", "/deconnexion/"}
 
     def __init__(self, get_response):
         self.get_response = get_response

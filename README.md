@@ -34,7 +34,8 @@ python manage.py runserver
 Ouvrir ensuite :
 
 - présentation : `http://127.0.0.1:8000/` ;
-- connexion directe : `http://127.0.0.1:8000/connexion/`.
+- démarche personnelle et documentation du projet : `http://127.0.0.1:8000/documentation/` ;
+- sélection d’un profil : `http://127.0.0.1:8000/switch-user/`.
 
 Il ne faut pas exécuter `python manage.py seed_demo --confirm-reset` pour un lancement normal : cette commande réinitialise volontairement le référentiel et supprime les campagnes, attributions, réponses, demandes d’aide, scénarios et appréciations existants. Sans le drapeau explicite `--confirm-reset`, la commande refuse de s’exécuter.
 
@@ -55,13 +56,13 @@ Le fichier `.env` sert à l’environnement de développement configuré dans VS
 $env:DJANGO_SECRET_KEY="une-cle-secrete"
 ```
 
-## Comptes disponibles
+## Profils disponibles
 
-Mot de passe commun : `OrivaneDemo!2026`.
+Le bouton « Switch user » permet de choisir directement l’un des dix profils ci-dessous, sans saisir d’identifiant ni de mot de passe. Le tableau de bord est ensuite ouvert avec les données et les autorisations du profil sélectionné. L’icône de changement d’utilisateur dans la barre latérale permet de revenir au sélecteur à tout moment.
 
-Les dix comptes ci-dessous sont actifs et leur authentification a été vérifiée. Ils ne disposent pas des droits d’administration Django.
+Seuls les comptes actifs dont le nom commence par `demo_`, qui possèdent un rôle applicatif et ne sont pas membres du personnel Django sont proposés. Un compte extérieur, inactif ou administratif ne peut donc pas être sélectionné par ce parcours.
 
-| Identifiant | Personne | Fonction | Accès applicatif |
+| Profil technique | Personne | Fonction | Accès applicatif |
 |---|---|---|---|
 | `demo_dsi` | Claire Moreau | DSI | Analyste |
 | `demo_rssi` | Thomas Perrin | RSSI | Analyste |
@@ -161,7 +162,7 @@ python manage.py seed_demo --confirm-reset
 - `orivane_isra/` : configuration Django, routes principales et sécurité ;
 - `assessments/` : modèles, formulaires, vues, calculs, imports, commandes et tests ;
 - `assessments/data/` : registres structurés et données versionnées ;
-- `templates/` : pages Django ;
+- `templates/` : pages Django, dont la documentation publique du projet ;
 - `static/` : styles de l’interface ;
 - `docs/` : méthode, couverture et documents sources ;
 - `db.sqlite3` : base actuelle de la démonstration.
@@ -174,10 +175,11 @@ python manage.py test
 python manage.py check --deploy
 ```
 
-La suite comporte actuellement 41 tests. Elle couvre notamment les imports, les calculs BO et IT V4, les règles de visibilité, les permissions, la soumission, les instantanés de résultats, les exports XLSX, les scénarios, la clôture des campagnes, les protections contre une réinitialisation accidentelle, le mode de démonstration publique en lecture seule, la modification limitée à la dernière campagne terminée et le retour vers la connexion après déconnexion.
+La suite comporte actuellement 47 tests. Elle couvre notamment la documentation publique, les imports, les calculs BO et IT V4, les règles de visibilité, les permissions, la soumission, les instantanés de résultats, les exports XLSX, les scénarios, la clôture des campagnes, les protections contre une réinitialisation accidentelle, la disponibilité du changement de profil hors documentation, le rejet des comptes non autorisés, le mode de démonstration publique en lecture seule et la modification limitée à la dernière campagne terminée.
 
 ## Limites actuelles
 
 - SQLite convient à cette démonstration locale, mais une base serveur est préférable pour un usage multi-utilisateur en production.
+- Le sélecteur de profils sans mot de passe est conçu exclusivement pour cette démonstration de portfolio et ne constitue pas un mécanisme d’authentification destiné à une application de production.
 - L’appréciation globale reste une décision manuelle de l’analyste.
 - Les informations techniques ou organisationnelles non documentées doivent être considérées comme inconnues, et non comme absentes.

@@ -33,8 +33,8 @@
 .results-light .user-card { border-color: #e4e4e8; background: #f8f8fa; }
 .results-light .avatar { color: #34506f; background: #e8edf4; }
 .results-light .user-card b { color: var(--results-ink); }
-.results-light .user-card small, .results-light .logout { color: var(--results-muted); }
-.results-light .logout:hover { color: var(--results-blue); background: var(--results-blue-soft); }
+.results-light .user-card small, .results-light .user-switch { color: var(--results-muted); }
+.results-light .user-switch:hover { color: #fff; background: var(--results-blue); }
 
 .results-light.app-shell > main { max-width: 1480px; padding: 42px clamp(28px, 4vw, 68px) 96px; }
 .results-page { width: 100%; max-width: 1320px; margin: 0 auto; }

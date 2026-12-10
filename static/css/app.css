@@ -87,8 +87,8 @@ body:not(.app-shell) > main { min-height: 100vh; }
 .avatar { display: grid; place-items: center; width: 36px; height: 36px; color: #34506f; background: #e8edf4; border-radius: 50%; font-size: 12px; font-weight: 700; }
 .user-card b, .user-card small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .user-card b { font-size: 12px; }.user-card small { font-size: 10px; }
-.logout { width: 28px; height: 28px; padding: 0; color: var(--muted); background: transparent; border: 0; box-shadow: none; }
-.logout:hover { color: var(--blue); background: var(--blue-soft); transform: none; filter: none; }
+.user-switch { padding: 7px 9px; color: var(--blue); background: var(--blue-soft); border-radius: 8px; font-size: 10px; font-weight: 750; white-space: nowrap; }
+.user-switch:hover { color: #fff; background: var(--blue); transform: none; filter: none; }
 
 button, .btn {
   appearance: none; display: inline-block; padding: 10px 17px; color: #fff; background: var(--blue); border: 1px solid var(--blue); border-radius: 12px;
@@ -233,6 +233,18 @@ input[type="checkbox"], input[type="radio"] { width: auto; accent-color: var(--b
 .login-card h1 { font-size: clamp(2rem, 4vw, 3rem); }
 .login-card form p, .form-panel form p { margin-bottom: 20px; }
 .login-card form button, .form-panel form button { width: 100%; margin-top: 8px; }
+.switch-user-page { width: min(1120px, calc(100% - 32px)); margin: 48px auto 80px; }
+.switch-user-page > .brand { display: inline-flex; margin-bottom: 54px; }
+.switch-user-head { max-width: 720px; margin-bottom: 34px; }
+.switch-user-head h1 { margin-bottom: 10px; }
+.profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.profile-card { display: grid; grid-template-columns: auto 1fr; gap: 16px 18px; align-items: center; padding: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-sm); }
+.profile-card.current { border-color: var(--green); box-shadow: 0 0 0 2px rgba(38, 135, 80, .1); }
+.profile-avatar { display: grid; place-items: center; width: 52px; height: 52px; color: #fff; background: var(--blue); border-radius: 16px; font-weight: 750; }
+.profile-identity small { color: var(--blue); font-weight: 750; }
+.profile-identity h2 { margin: 3px 0; font-size: 19px; }
+.profile-identity p { margin: 0; color: var(--muted); font-size: 13px; }
+.profile-card button { grid-column: 1 / -1; width: 100%; }
 .form-panel label { color: #424247; font-weight: 620; }.form-panel input, .form-panel textarea, .form-panel select { display: block; margin-top: 6px; }
 .helptext { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; }
 .errorlist { margin: 6px 0; color: var(--red); font-size: 13px; }
@@ -266,6 +278,9 @@ input[type="checkbox"], input[type="radio"] { width: auto; accent-color: var(--b
   .panel dl, .scenario-grid dl { grid-template-columns: 1fr; gap: 3px; }.panel dd, .scenario-grid dd { margin-bottom: 10px; }
   .messages { left: 16px; right: 16px; top: 16px; }
   .login-card, .form-panel { width: calc(100% - 24px); margin: 24px auto; padding: 26px; }
+  .switch-user-page { width: calc(100% - 24px); margin-top: 24px; }
+  .switch-user-page > .brand { margin-bottom: 34px; }
+  .profile-grid { grid-template-columns: 1fr; }
   .login-card h1 { overflow-wrap: anywhere; }
   .assignment-actions { align-items: center; flex-direction: row; gap: 10px; }
   .assignment-table-analyst table { table-layout: auto; }

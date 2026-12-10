@@ -133,9 +133,9 @@ small, .muted { color: var(--muted); }
 .results-light .user-card b { color: #f4f8f5; }
 .user-card small,
 .results-light .user-card small,
-.results-light .logout { color: #94afa6; }
-.logout:hover,
-.results-light .logout:hover { color: #fff; background: rgba(218,237,226,.12); }
+.results-light .user-switch { color: var(--results-blue); }
+.user-switch:hover,
+.results-light .user-switch:hover { color: #fff; background: #3478f6; }
 .app-shell > main,
 .results-light.app-shell > main { max-width: 1500px; padding: 48px clamp(28px, 4vw, 72px) 96px; }
 
@@ -224,8 +224,8 @@ select { color-scheme: light; }
 .hero p:not(.eyebrow) { color: var(--muted); }
 .hero .eyebrow { color: var(--blue); }
 .hero-actions { display: flex; align-items: center; gap: 18px; }
-.portfolio-link { color: var(--ink); font-size: 14px; font-weight: 750; }
-.portfolio-link:hover { color: var(--blue); }
+.portfolio-link, .documentation-link { color: var(--ink); font-size: 14px; font-weight: 750; }
+.portfolio-link:hover, .documentation-link:hover { color: var(--blue); }
 .public { max-width: 1380px; }
 .login-card {
   background: #fffefa;
@@ -426,6 +426,7 @@ tbody tr:hover td { background: #f4f8f5; }
   .hero nav .brand { min-width: 0; font-size: 0; }
   .hero nav .brand > span { flex: 0 0 38px; width: 38px; height: 38px; font-size: 14px; }
   .hero nav .btn { flex: 0 0 auto; padding: 9px 12px; font-size: 12px; }
+  .documentation-link { font-size: 12px; }
   .hero > div, .hero p:not(.eyebrow) { width: 100%; max-width: 100%; }
   .hero p:not(.eyebrow) { padding-right: 8px; font-size: 18px; }
   .hero h1 { padding-right: 6px; font-size: 2.9rem; }

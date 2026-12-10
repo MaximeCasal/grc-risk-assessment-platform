@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Switch user — Orivane ISRA{% endblock %}
+{% block content %}
+<div class="switch-user-page">
+  <a class="brand dark" href="{% url 'home' %}"><span>O</span> Orivane ISRA</a>
+  <div class="switch-user-head">
+    <p class="eyebrow">Démonstration multi-rôles</p>
+    <h1>Switch user</h1>
+    <p class="lead">Choisissez un profil pour explorer son espace et ses autorisations, sans mot de passe.</p>
+  </div>
+  <div class="profile-grid">
+    {% for profile in profiles %}
+      <form method="post" class="profile-card{% if user.is_authenticated and user.pk == profile.user.pk %} current{% endif %}">
+        {% csrf_token %}
+        <input type="hidden" name="username" value="{{ profile.user.username }}">
+        <span class="profile-avatar">{{ profile.user.first_name|first|default:profile.user.username|first }}{{ profile.user.last_name|first }}</span>
+        <div class="profile-identity">
+          <small>{{ profile.role_label }}</small>
+          <h2>{{ profile.user.get_full_name|default:profile.user.username }}</h2>
+          <p>{{ profile.role.job_title }}</p>
+        </div>
+        <button type="submit">
+          {% if user.is_authenticated and user.pk == profile.user.pk %}Profil actif{% else %}Utiliser ce profil{% endif %}
+        </button>
+      </form>
+    {% empty %}
+      <p>Aucun profil de démonstration n’est disponible.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

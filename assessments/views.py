@@ -1,6 +1,8 @@
 from django.contrib import messages
 from django.conf import settings
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Max, OuterRef, Subquery
@@ -10,7 +12,8 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from .forms import AssignmentForm, CampaignForm, ConclusionForm, ScenarioForm
 from .models import (Answer, Application, Assignment, Campaign, Category, HelpRequest,
-                     Question, QuestionnaireTemplate, RiskConclusion, RiskScenario)
+                     Question, QuestionnaireTemplate, RiskConclusion, RiskScenario,
+                     UserRole)
 from .services import (applicable_questions, build_export, calculate_results, is_analyst,
                        persist_bo_snapshot, persist_it_app_snapshot)
 
@@ -20,6 +23,53 @@ def home(request):
         "applications": Application.objects.all()[:10],
         "portfolio_url": settings.PORTFOLIO_URL,
     })
+
+
+def documentation(request):
+    return render(request, "assessments/documentation.html")
+
+
+def switch_user(request):
+    demo_users = list(
+        User.objects.filter(
+            username__startswith="demo_", is_active=True, is_staff=False,
+            role_links__isnull=False,
+        )
+        .prefetch_related("role_links")
+        .distinct()
+    )
+    role_order = {UserRole.ANALYST: 0, UserRole.IT_APP: 1, UserRole.BO: 2}
+    profiles = []
+    for user in demo_users:
+        role = user.role_links.all()[0]
+        profiles.append({
+            "user": user,
+            "role": role,
+            "role_label": dict(UserRole.ROLES).get(role.role, role.role),
+        })
+    profiles.sort(key=lambda profile: (
+        role_order.get(profile["role"].role, 99),
+        profile["user"].last_name,
+        profile["user"].first_name,
+    ))
+
+    if request.method == "POST":
+        selected = next(
+            (profile["user"] for profile in profiles
+             if profile["user"].username == request.POST.get("username")),
+            None,
+        )
+        if selected is None:
+            messages.error(request, "Ce profil de démonstration n’est pas disponible.")
+        else:
+            login(request, selected)
+            messages.success(
+                request,
+                f"Profil actif : {selected.get_full_name() or selected.username}.",
+            )
+            return redirect("dashboard")
+
+    return render(request, "registration/switch_user.html", {"profiles": profiles})
 
 
 def _latest_closed_campaign_id(application_id):

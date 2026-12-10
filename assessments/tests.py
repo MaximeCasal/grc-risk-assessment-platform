@@ -23,6 +23,17 @@ from .services import (applicable_questions, calculate_results, persist_bo_snaps
                        persist_it_app_snapshot)
 
 
+class DocumentationPageTests(SimpleTestCase):
+    def test_documentation_is_public_and_explains_the_project(self):
+        response = self.client.get(reverse("documentation"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Pourquoi j’ai créé Orivane")
+        self.assertContains(response, "Pourquoi le scoring a évolué")
+        self.assertContains(response, "La place de l’intelligence artificielle")
+        self.assertContains(response, "Ce que je ne revendique pas")
+        self.assertNotContains(response, reverse("switch_user"))
+
+
 class BOScoringReferenceTests(SimpleTestCase):
     def test_all_reference_scenarios(self):
         path = Path(__file__).resolve().parent / "data" / "isra_bo_scenarios_validation_v1.json"
@@ -701,28 +712,67 @@ class IsraAcceptanceTests(TestCase):
     def test_demo_users_are_not_staff(self):
         self.assertFalse(User.objects.get(username="demo_grc").is_staff)
 
-    def test_logout_returns_to_home_with_login_access(self):
+    def test_switch_user_link_is_available_except_on_documentation(self):
+        self.client.force_login(self.analyst)
+        dashboard = self.client.get(reverse("dashboard"))
+        self.assertContains(dashboard, reverse("switch_user"))
+        self.assertContains(dashboard, "Switch user")
+        documentation = self.client.get(reverse("documentation"))
+        self.assertNotContains(documentation, reverse("switch_user"))
+
+    def test_switch_user_page_lists_demo_profiles_without_password_field(self):
+        response = self.client.get(reverse("switch_user"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'name="username"', count=10)
+        self.assertContains(response, "Julie Bernard")
+        self.assertContains(response, "Élodie Martin")
+        self.assertNotContains(response, 'type="password"')
+
+    def test_switch_user_logs_in_selected_demo_profile(self):
+        response = self.client.post(
+            reverse("switch_user"), {"username": self.analyst.username}
+        )
+        self.assertRedirects(response, reverse("dashboard"))
+        self.assertEqual(
+            int(self.client.session["_auth_user_id"]), self.analyst.pk
+        )
+
+    def test_switch_user_replaces_the_current_profile(self):
+        self.client.force_login(self.analyst)
+        response = self.client.post(
+            reverse("switch_user"), {"username": self.bo.username}
+        )
+        self.assertRedirects(response, reverse("dashboard"))
+        self.assertEqual(int(self.client.session["_auth_user_id"]), self.bo.pk)
+
+    def test_switch_user_rejects_a_non_demo_account(self):
+        response = self.client.post(
+            reverse("switch_user"), {"username": self.other.username}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_logout_returns_to_home_with_switch_user_access(self):
         self.client.force_login(self.analyst)
         response = self.client.post(reverse("logout"), follow=True)
         self.assertRedirects(response, reverse("home"))
-        self.assertContains(response, reverse("login"))
-        self.assertContains(response, "Se connecter")
-        self.assertNotContains(response, "Accéder à la démonstration")
+        self.assertContains(response, reverse("switch_user"))
+        self.assertContains(response, "Switch user")
 
     @override_settings(
         DEMO_READ_ONLY=True,
         SESSION_ENGINE="django.contrib.sessions.backends.signed_cookies",
     )
-    def test_public_read_only_mode_keeps_login_but_blocks_demo_changes(self):
+    def test_public_read_only_mode_keeps_user_switch_but_blocks_demo_changes(self):
         disable_last_login_updates()
         try:
             self.client.logout()
             sessions_before = Session.objects.count()
             last_login_before = self.analyst.last_login
-            login = self.client.post(reverse("login"), {
-                "username": "demo_grc", "password": "OrivaneDemo!2026",
-            })
-            self.assertEqual(login.status_code, 302)
+            switch = self.client.post(
+                reverse("switch_user"), {"username": "demo_grc"}
+            )
+            self.assertEqual(switch.status_code, 302)
             self.analyst.refresh_from_db()
             self.assertEqual(self.analyst.last_login, last_login_before)
             self.assertEqual(Session.objects.count(), sessions_before)
@@ -736,10 +786,10 @@ class IsraAcceptanceTests(TestCase):
             self.assertEqual(RiskScenario.objects.count(), scenarios_before)
 
             self.client.logout()
-            login = self.client.post(reverse("login"), {
-                "username": "demo_bo", "password": "OrivaneDemo!2026",
-            })
-            self.assertEqual(login.status_code, 302)
+            switch = self.client.post(
+                reverse("switch_user"), {"username": "demo_bo"}
+            )
+            self.assertEqual(switch.status_code, 302)
             seen_before = list(self.assignment.seen_question_ids)
             response = self.client.get(reverse("questionnaire", args=[self.assignment.pk]))
             self.assertEqual(response.status_code, 200)

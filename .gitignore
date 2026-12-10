@@ -20,3 +20,5 @@ db.before-*.sqlite3
 staticfiles/
 .vercel/
 *.xlsx
+
+.vercel

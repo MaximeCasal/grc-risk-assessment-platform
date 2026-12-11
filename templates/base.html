@@ -7,11 +7,9 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%2310231e'/%3E%3Ccircle cx='32' cy='32' r='11' fill='none' stroke='white' stroke-width='7'/%3E%3C/svg%3E">
   <title>{% block title %}Orivane ISRA{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261211">
-  <link rel="stylesheet" href="{% static 'css/components.css' %}?v=20261211">
-  <link rel="stylesheet" href="{% static 'css/workflow.css' %}?v=20261211">
-  <link rel="stylesheet" href="{% static 'css/results.css' %}?v=20261211">
+  {% if request.resolver_match.url_name == 'campaign_detail' or request.resolver_match.url_name == 'questionnaire' or request.resolver_match.url_name == 'results' %}<link rel="stylesheet" href="{% static 'css/workflow.css' %}?v=20261211">{% endif %}
   <link rel="stylesheet" href="{% static 'css/enterprise.css' %}?v=20261211-enterprise-v2">
-  <link rel="stylesheet" href="{% static 'css/portfolio.css' %}?v=20261211-portfolio-v2">
+  {% if request.resolver_match.url_name == 'company' or request.resolver_match.url_name == 'case_study' or request.resolver_match.url_name == 'guided_case' or request.resolver_match.url_name == 'public_explore' or request.resolver_match.url_name == 'public_application_detail' or request.resolver_match.url_name == 'public_campaign_detail' or request.resolver_match.url_name == 'public_results' %}<link rel="stylesheet" href="{% static 'css/portfolio.css' %}?v=20261211-portfolio-v2">{% endif %}
   {% block extra_head %}{% endblock %}
 </head>
 <body class="enterprise-ui {% if user.is_authenticated %}authenticated{% endif %} {% block body_class %}{% endblock %}">
@@ -26,7 +24,6 @@
       <a class="{% if request.resolver_match.url_name == 'documentation' %}active{% endif %}" href="{% url 'documentation' %}">Documentation</a>
     </nav>
     <div class="topbar-actions">
-      <button class="help-trigger" type="button" data-tour-start aria-label="Afficher le guide">Aide</button>
       {% if request.resolver_match.url_name != 'documentation' %}<a class="profile-link" href="{% url 'switch_user' %}"><span>{{ user.first_name|first }}{{ user.last_name|first }}</span><b>{{ user.get_full_name|default:user.username }}</b><small>{{ user.role_links.first.job_title|default:'Utilisateur' }}</small><i class="sr-only">Switch user</i></a>{% endif %}
     </div>
   </header>
@@ -56,19 +53,8 @@
     {% block content %}{% endblock %}
   </main>
 
-  {% if user.is_authenticated %}
-  <div class="product-tour" data-product-tour hidden aria-hidden="true">
-    <div class="tour-backdrop"></div>
-    <section class="tour-dialog" role="dialog" aria-modal="true" aria-labelledby="tour-title">
-      <button type="button" class="tour-close" data-tour-close aria-label="Fermer le guide">×</button>
-      <small data-tour-count>1 / 5</small><h2 id="tour-title" data-tour-title>Bienvenue dans Orivane ISRA</h2><p data-tour-text>Cette vue rassemble les informations nécessaires au suivi des risques applicatifs.</p>
-      <div class="tour-progress" aria-hidden="true"><span data-tour-progress></span></div>
-      <footer><button type="button" class="secondary" data-tour-skip>Passer le guide</button><button type="button" data-tour-next>Suivant</button></footer>
-    </section>
-  </div>
-  {% endif %}
-  <script>document.querySelectorAll('[data-exclusive]').forEach(x=>x.addEventListener('change',e=>{if(e.target.checked)e.target.closest('.options').querySelectorAll('input').forEach(i=>{if(i!==e.target)i.checked=false})}));</script>
-  <script src="{% static 'js/enterprise.js' %}?v=20261211-enterprise-v2"></script>
-  <script src="{% static 'js/portfolio.js' %}?v=20261211-portfolio-v1"></script>
+  {% if request.resolver_match.url_name == 'questionnaire' %}<script>document.querySelectorAll('[data-exclusive]').forEach(x=>x.addEventListener('change',e=>{if(e.target.checked)e.target.closest('.options').querySelectorAll('input').forEach(i=>{if(i!==e.target)i.checked=false})}));</script>{% endif %}
+  {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'questionnaire' or request.resolver_match.url_name == 'public_explore' %}<script src="{% static 'js/enterprise.js' %}?v=20261211-enterprise-v2"></script>{% endif %}
+  {% if request.resolver_match.url_name == 'company' or request.resolver_match.url_name == 'guided_case' or request.resolver_match.url_name == 'public_results' %}<script src="{% static 'js/portfolio.js' %}?v=20261211-portfolio-v2"></script>{% endif %}
 </body>
 </html>

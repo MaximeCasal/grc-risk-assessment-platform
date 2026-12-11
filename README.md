@@ -2,7 +2,7 @@
 
 Site Django en français présentant une démarche personnelle autour des Information Security Risk Assessments. Orivane Distribution n’est pas un logiciel GRC : c’est l’entreprise fictive utilisée pour mettre cette réflexion à l’épreuve dans un environnement cohérent.
 
-Le parcours public distingue le contexte de l’entreprise, la démarche méthodologique et le cas pratique en lecture seule. Les besoins et impacts métier, les écarts de contrôle techniques, les scénarios de risque et l’appréciation globale de l’analyste restent volontairement séparés.
+Le parcours public Atlas 2.5D est servi directement par Django à la racine `/`. Les données sont lues depuis la base configurée, sans export JavaScript figé. Les campagnes terminées, questionnaires soumis et conclusions validées alimentent le parcours. Les besoins et impacts métier, les écarts de contrôle techniques, les scénarios de risque et l’appréciation globale de l’analyste restent volontairement séparés.
 
 ## État actuel de la démonstration
 
@@ -14,7 +14,7 @@ La base `db.sqlite3` fournie contient les données de démonstration actuellemen
 - 1 536 réponses ;
 - 50 scénarios de risque ;
 - 10 appréciations globales ;
-- 3 comptes actifs, incarnant les trois Veilleurs de l’expédition.
+- 3 comptes de démonstration internes.
 
 Ces données sont conservées lors d’un lancement normal et lors de l’exécution de `python manage.py migrate`.
 
@@ -28,8 +28,6 @@ Prérequis : Python 3.10 ou plus récent.
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-Copy-Item .env.example .env
-python manage.py migrate
 python manage.py runserver
 ```
 
@@ -42,6 +40,8 @@ Ouvrir ensuite :
 - parcours guidé StockFlow : `http://127.0.0.1:8000/cas-pratique/parcours-guide/`.
 
 Il ne faut pas exécuter `python manage.py seed_demo --confirm-reset` pour un lancement normal : cette commande réinitialise volontairement le référentiel et supprime les campagnes, attributions, réponses, demandes d’aide, scénarios et appréciations existants. Sans le drapeau explicite `--confirm-reset`, la commande refuse de s’exécuter.
+
+Pour une base existante, ne lancez ni `seed_demo`, ni `bootstrap_demo`, ni une réinitialisation. Cette refonte ne modifie aucun modèle ni migration. Les pages métier historiques restent disponibles comme dossiers de consultation ou outils internes.
 
 ## Configuration
 
@@ -64,7 +64,7 @@ $env:DJANGO_SECRET_KEY="une-cle-secrete"
 
 Le parcours public ne demande plus de choisir un personnage : il ouvre directement les dossiers en lecture seule. Les trois comptes de démonstration ci-dessous restent disponibles pour tester séparément les mécanismes historiques de rôles et les fonctions d’administration autorisées.
 
-Seuls les comptes actifs dont le nom commence par `demo_`, qui possèdent un rôle applicatif et ne sont pas membres du personnel Django sont proposés. Un compte extérieur, inactif ou administratif ne peut donc pas être sélectionné par ce parcours.
+Seuls les trois comptes explicitement autorisés (`demo_dsi`, `demo_rssi`, `demo_grc`), qui possèdent un rôle applicatif et ne sont pas membres du personnel Django sont proposés. Un compte extérieur, inactif ou administratif ne peut donc pas être sélectionné par ce parcours.
 
 | Profil technique | Personne | Fonction | Accès applicatif |
 |---|---|---|---|
@@ -160,7 +160,9 @@ python manage.py seed_demo --confirm-reset
 - `assessments/` : modèles, formulaires, vues, calculs, imports, commandes et tests ;
 - `assessments/data/` : registres structurés et données versionnées ;
 - `templates/` : pages Django, dont la documentation publique du projet ;
-- `static/` : styles de l’interface ;
+- `static/spatial/` : moteur de caméra et styles Atlas ;
+- `assessments/spatial.py` : projection en lecture seule des campagnes depuis SQLite ou PostgreSQL ;
+- `static/css/` et `static/js/` : ressources des dossiers détaillés et du workflow interne ;
 - `docs/` : méthode, couverture et documents sources ;
 - `db.sqlite3` : base actuelle de la démonstration.
 
@@ -172,7 +174,7 @@ python manage.py test
 python manage.py check --deploy
 ```
 
-La suite comporte actuellement 50 tests. Elle couvre notamment les pages publiques du portfolio, leur accès sans sélection de profil, leur caractère non modifiable, les imports, les calculs BO et IT V4, les règles de visibilité, les permissions, la soumission, les instantanés de résultats, les exports XLSX, les scénarios, la clôture des campagnes, les protections contre une réinitialisation accidentelle, le mode de démonstration publique en lecture seule et la modification limitée à la dernière campagne terminée.
+La suite de tests couvre les fonctions historiques et le nouveau point d’entrée spatial. Elle couvre notamment les pages publiques du portfolio, leur accès sans sélection de profil, leur caractère non modifiable, les imports, les calculs BO et IT V4, les règles de visibilité, les permissions, la soumission, les instantanés de résultats, les exports XLSX, les scénarios, la clôture des campagnes, les protections contre une réinitialisation accidentelle, le mode de démonstration publique en lecture seule et la modification limitée à la dernière campagne terminée.
 
 ## Limites actuelles
 

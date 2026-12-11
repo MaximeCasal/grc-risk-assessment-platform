@@ -2,33 +2,6 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-  const tour = $('[data-product-tour]');
-  if (tour) {
-    const steps = [
-      ['Vue d’ensemble', 'Les indicateurs résument le portefeuille, les évaluations actives et les actions en attente.'],
-      ['Cartographie', 'La carte montre les applications et leurs dépendances. Cliquez sur un nœud ou un flux pour afficher son détail.'],
-      ['Évaluations', 'Chaque évaluation regroupe son périmètre, ses participants, les questionnaires, les scénarios et la conclusion.'],
-      ['Questionnaires', 'Les répondants peuvent sauvegarder leur progression et demander de l’aide sur une question.'],
-      ['Documentation et aide', 'La documentation explique la méthode. Le bouton Aide permet de relancer ce guide à tout moment.'],
-    ];
-    let index = 0;
-    const title = $('[data-tour-title]', tour), text = $('[data-tour-text]', tour);
-    const count = $('[data-tour-count]', tour), progress = $('[data-tour-progress]', tour);
-    const next = $('[data-tour-next]', tour);
-    const render = () => {
-      title.textContent = steps[index][0]; text.textContent = steps[index][1];
-      count.textContent = `${index + 1} / ${steps.length}`;
-      progress.style.width = `${((index + 1) / steps.length) * 100}%`;
-      next.textContent = index === steps.length - 1 ? 'Terminer' : 'Suivant';
-    };
-    const open = () => { index = 0; render(); tour.hidden = false; tour.setAttribute('aria-hidden', 'false'); next.focus(); };
-    const close = complete => { tour.hidden = true; tour.setAttribute('aria-hidden', 'true'); if (complete) localStorage.setItem('orivane-tour-complete', '1'); };
-    $$('[data-tour-start]').forEach(button => button.addEventListener('click', open));
-    $$('[data-tour-close],[data-tour-skip]', tour).forEach(button => button.addEventListener('click', () => close(true)));
-    next.addEventListener('click', () => { if (index === steps.length - 1) close(true); else { index += 1; render(); } });
-    if (!localStorage.getItem('orivane-tour-complete') && document.querySelector('.dashboard-page')) window.setTimeout(open, 450);
-  }
-
   const detailPanel = $('.map-details');
   $$('[data-app-card]').forEach(button => button.addEventListener('click', () => {
     $$('.application-node').forEach(node => node.classList.toggle('selected', node === button));
@@ -44,30 +17,6 @@
     drawer.hidden = false; drawer.setAttribute('aria-hidden', 'false'); overlay.hidden = false; $('[data-interface-close]', drawer).focus();
   }));
   $$('[data-interface-close]').forEach(button => button.addEventListener('click', closeDrawer));
-
-  const applicationModal = $('[data-application-modal]');
-  if (applicationModal) {
-    const panels = $$('[data-home-app-panel]', applicationModal);
-    let opener = null;
-    const closeApplicationModal = () => {
-      if (applicationModal.open) applicationModal.close();
-    };
-    $$('[data-home-app-open]').forEach(button => button.addEventListener('click', () => {
-      const activePanel = panels.find(panel => panel.id === button.dataset.homeAppOpen);
-      if (!activePanel) return;
-      opener = button;
-      panels.forEach(panel => { panel.hidden = panel !== activePanel; });
-      applicationModal.setAttribute('aria-labelledby', activePanel.querySelector('h2').id);
-      applicationModal.showModal();
-    }));
-    $$('[data-home-app-close]', applicationModal).forEach(button => button.addEventListener('click', closeApplicationModal));
-    applicationModal.addEventListener('click', event => {
-      if (event.target === applicationModal) closeApplicationModal();
-    });
-    applicationModal.addEventListener('close', () => {
-      if (opener) opener.focus();
-    });
-  }
 
   const questionnaire = $('[data-questionnaire]');
   if (questionnaire) {
@@ -89,5 +38,5 @@
     const start = buttons.findIndex(button => button.dataset.sectionTarget === questionnaire.dataset.startSection); show(start > 0 ? start : 0);
   }
 
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeDrawer(); if (tour && !tour.hidden) tour.hidden = true; } });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeDrawer(); } });
 })();

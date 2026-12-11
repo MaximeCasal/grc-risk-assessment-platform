@@ -34,7 +34,9 @@ DJANGO_DEMO_READ_ONLY=1
 
 `DATABASE_URL` et `DATABASE_URL_UNPOOLED` sont normalement ajoutées par l’intégration PostgreSQL et ne doivent pas être inscrites dans le dépôt.
 
-## Initialisation unique de PostgreSQL
+## Initialisation unique de PostgreSQL (uniquement si la base est vide)
+
+Pour une base déjà initialisée, conserver les variables existantes et redéployer le code sans lancer les commandes ci-dessous. Le parcours Atlas lit directement cette base.
 
 Cette opération doit être exécutée une seule fois, sur une nouvelle base vide, avec la connexion directe :
 

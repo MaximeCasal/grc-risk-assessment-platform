@@ -27,48 +27,28 @@ class DocumentationPageTests(TestCase):
     def test_documentation_is_public_and_explains_the_project(self):
         response = self.client.get(reverse("documentation"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Pourquoi j’ai créé Orivane")
-        self.assertContains(response, "Pourquoi le scoring a évolué")
-        self.assertContains(response, "La place de l’intelligence artificielle")
-        self.assertContains(response, "Ce que je ne revendique pas")
+        self.assertContains(response, "Documents de référence — versions finales")
+        self.assertContains(response, "Questionnaire ISRA — Business Owner")
+        self.assertContains(response, "Questionnaire ISRA — IT Application")
+        self.assertContains(response, "Documentation opérationnelle")
         self.assertNotContains(response, reverse("switch_user"))
 
 
 class HomePageTests(TestCase):
-    def test_public_header_exposes_the_three_project_paths_without_duplicate_home_section(self):
+    def test_home_uses_spatial_template(self):
         response = self.client.get(reverse("home"))
-
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Du contexte à la mise en pratique.", count=1)
-        self.assertContains(response, "Découvrir l’entreprise")
-        self.assertContains(response, "Comprendre ma démarche")
-        self.assertContains(response, "Explorer le cas pratique")
-        self.assertNotContains(response, 'class="portfolio-section discovery-paths"')
+        self.assertTemplateUsed(response, "assessments/spatial.html")
+        self.assertContains(response, 'id="orivane-data"')
+        self.assertContains(response, 'id="world"')
+        self.assertNotContains(response, 'spatial/archive.js')
 
-        company_response = self.client.get(reverse("company"))
-        self.assertContains(company_response, 'href="%s" aria-current="page"' % reverse("company"))
-
-    def test_application_cards_open_detailed_modal_without_navigation(self):
-        application = Application.objects.create(
-            code="APP-901",
-            name="TestSphere",
-            domain="Gestion client",
-            business_owner_name="Claire Moreau",
-            description="Application de test pour la fiche détaillée.",
-            functions="Suivi des demandes clients",
-            users="Équipe relation client",
-            data="Coordonnées et historique",
-            relations="Échanges avec OrivERP",
-        )
-
+    def test_spatial_data_reflects_database(self):
+        app = Application.objects.create(code="APP-901", name="TestSphere", domain="Test", business_owner_name="Claire Moreau", description="Application de test", functions="Test")
         response = self.client.get(reverse("home"))
-
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'data-home-app-open="home-app-%s"' % application.pk)
-        self.assertContains(response, 'id="application-modal"')
-        self.assertContains(response, "Application de test pour la fiche détaillée.")
-        self.assertContains(response, "Claire Moreau")
-        self.assertNotContains(response, 'href="/applications/%s/' % application.pk)
+        self.assertIn(app.pk, [a['id'] for a in response.context['spatial_data']['apps']])
+        self.assertEqual(response.context['spatial_data']['campaigns'], [])
 
     def test_public_portfolio_routes_are_available_without_profile_selection(self):
         for route_name in ("home", "company", "methodology", "case_study", "public_explore"):
@@ -768,9 +748,6 @@ class IsraAcceptanceTests(TestCase):
         self.assertContains(response, "Critique")
         self.assertContains(response, 'class="risk-bubble none"')
         self.assertNotContains(response, "Brouillon non validé")
-        self.assertContains(response, "Journal des accomplissements")
-        self.assertContains(response, "Maîtrise documentaire")
-        self.assertContains(response, "L’Arbitre")
 
     def test_demo_users_are_not_staff(self):
         self.assertFalse(User.objects.get(username="demo_grc").is_staff)

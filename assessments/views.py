@@ -18,26 +18,7 @@ from .services import (applicable_questions, build_export, calculate_results, is
                        persist_bo_snapshot, persist_it_app_snapshot)
 
 
-VEILLEUR_PERSONAS = {
-    "demo_dsi": {
-        "class_name": "La Stratège", "sigil": "S", "accent": "gold",
-        "specialty": "Vision du réseau et continuité des opérations",
-        "mission": "Relier les territoires, prioriser les expéditions et maintenir une vision d’ensemble.",
-        "motto": "Aucun système ne tient seul.",
-    },
-    "demo_rssi": {
-        "class_name": "La Sentinelle", "sigil": "V", "accent": "ember",
-        "specialty": "Défenses, faiblesses et scénarios de menace",
-        "mission": "Interroger les contrôles, révéler les angles morts et éprouver les défenses.",
-        "motto": "Ce qui reste invisible demeure vulnérable.",
-    },
-    "demo_grc": {
-        "class_name": "L’Arbitre", "sigil": "A", "accent": "sage",
-        "specialty": "Preuves, décisions et mémoire du risque",
-        "mission": "Rassembler les voix de l’expédition et documenter une appréciation défendable.",
-        "motto": "La décision appartient à celle qui peut l’expliquer.",
-    },
-}
+DEMO_USERNAMES = ("demo_dsi", "demo_rssi", "demo_grc")
 
 
 def _public_portfolio_context():
@@ -72,7 +53,8 @@ def _public_portfolio_context():
 
 @require_safe
 def home(request):
-    return render(request, "assessments/home.html", _public_portfolio_context())
+    from .spatial import spatial_data
+    return render(request, "assessments/spatial.html", {"spatial_data": spatial_data()})
 
 
 @require_safe
@@ -82,16 +64,7 @@ def company(request):
 
 @require_safe
 def documentation(request):
-    context = _public_portfolio_context()
-    context.update({
-        "bo_question_count": Question.objects.filter(
-            section__template__code="ISRA-BO-V4"
-        ).count(),
-        "it_question_count": Question.objects.filter(
-            section__template__code="ISRA-IT-APP-V4"
-        ).count(),
-    })
-    return render(request, "assessments/documentation.html", context)
+    return render(request, "assessments/documentation.html")
 
 
 def _representative_campaign():
@@ -206,7 +179,7 @@ def guided_case(request):
 
 
 def switch_user(request):
-    allowed_usernames = tuple(VEILLEUR_PERSONAS)
+    allowed_usernames = DEMO_USERNAMES
     demo_users = list(
         User.objects.filter(
             username__in=allowed_usernames, is_active=True, is_staff=False,
@@ -215,7 +188,7 @@ def switch_user(request):
         .prefetch_related("role_links")
         .distinct()
     )
-    persona_order = {"demo_dsi": 0, "demo_rssi": 1, "demo_grc": 2}
+    profile_order = {"demo_dsi": 0, "demo_rssi": 1, "demo_grc": 2}
     profiles = []
     for user in demo_users:
         role = user.role_links.all()[0]
@@ -223,10 +196,9 @@ def switch_user(request):
             "user": user,
             "role": role,
             "role_label": dict(UserRole.ROLES).get(role.role, role.role),
-            "persona": VEILLEUR_PERSONAS[user.username],
         })
     profiles.sort(key=lambda profile: (
-        persona_order.get(profile["user"].username, 99),
+        profile_order.get(profile["user"].username, 99),
     ))
 
     if request.method == "POST":
@@ -350,7 +322,6 @@ def dashboard(request):
             "assignments": assignments,
             "help_requests": HelpRequest.objects.filter(resolved=False).select_related("assignment__template", "question", "author"),
             "templates": QuestionnaireTemplate.objects.prefetch_related("sections__questions"),
-            "persona": VEILLEUR_PERSONAS.get(request.user.username, VEILLEUR_PERSONAS["demo_grc"]),
             "metrics": metrics, "interfaces": interfaces,
             "central_application": central_application,
         })
@@ -384,7 +355,6 @@ def application_detail(request, pk):
         "territory_progress": territory_progress,
         "outgoing_interfaces": app.outgoing_interfaces.select_related("target"),
         "incoming_interfaces": app.incoming_interfaces.select_related("source"),
-        "persona": VEILLEUR_PERSONAS.get(request.user.username, VEILLEUR_PERSONAS["demo_grc"]),
     })
 
 
@@ -428,29 +398,27 @@ def campaign_detail(request, pk):
     has_submissions = submitted_count > 0
     has_scenarios = campaign.scenarios.exists()
     has_conclusion = campaign.conclusions.filter(is_validated=True).exists()
-    expedition_stages = [
-        {"label": "Périmètre", "detail": "Territoire identifié", "complete": True},
-        {"label": "Équipe", "detail": f"{len(assignments)} questionnaire(s)", "complete": has_assignments},
-        {"label": "Témoignages", "detail": f"{submitted_count} soumis", "complete": has_submissions},
+    workflow_stages = [
+        {"label": "Périmètre", "detail": "Application identifiée", "complete": True},
+        {"label": "Attribution", "detail": f"{len(assignments)} questionnaire(s)", "complete": has_assignments},
+        {"label": "Réponses", "detail": f"{submitted_count} soumis", "complete": has_submissions},
         {"label": "Scénarios", "detail": "Menaces documentées", "complete": has_scenarios},
-        {"label": "Conseil", "detail": "Appréciation rendue", "complete": has_conclusion},
+        {"label": "Conclusion", "detail": "Appréciation rendue", "complete": has_conclusion},
     ]
     previous_complete = True
-    for stage in expedition_stages:
+    for stage in workflow_stages:
         stage["unlocked"] = previous_complete
         stage["state"] = "complete" if stage["complete"] else ("active" if previous_complete else "locked")
         previous_complete = previous_complete and stage["complete"]
-    expedition_progress = sum(stage["complete"] for stage in expedition_stages) * 20
+    workflow_progress = sum(stage["complete"] for stage in workflow_stages) * 20
     return render(request, "assessments/campaign_detail.html", {
         "campaign": campaign,
         "assignments": assignments,
         "can_modify_campaign": _campaign_can_be_modified(campaign),
         "can_assign": campaign.status == Campaign.ACTIVE,
         "can_conclude": _campaign_can_receive_conclusion(campaign),
-        "expedition_stages": expedition_stages,
-        "expedition_progress": expedition_progress,
-        "evidence_count": submitted_count * 3 + campaign.scenarios.count(),
-        "persona": VEILLEUR_PERSONAS.get(request.user.username, VEILLEUR_PERSONAS["demo_grc"]),
+        "workflow_stages": workflow_stages,
+        "workflow_progress": workflow_progress,
     })
 
 

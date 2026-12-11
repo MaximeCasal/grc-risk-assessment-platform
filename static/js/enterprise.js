@@ -45,6 +45,30 @@
   }));
   $$('[data-interface-close]').forEach(button => button.addEventListener('click', closeDrawer));
 
+  const applicationModal = $('[data-application-modal]');
+  if (applicationModal) {
+    const panels = $$('[data-home-app-panel]', applicationModal);
+    let opener = null;
+    const closeApplicationModal = () => {
+      if (applicationModal.open) applicationModal.close();
+    };
+    $$('[data-home-app-open]').forEach(button => button.addEventListener('click', () => {
+      const activePanel = panels.find(panel => panel.id === button.dataset.homeAppOpen);
+      if (!activePanel) return;
+      opener = button;
+      panels.forEach(panel => { panel.hidden = panel !== activePanel; });
+      applicationModal.setAttribute('aria-labelledby', activePanel.querySelector('h2').id);
+      applicationModal.showModal();
+    }));
+    $$('[data-home-app-close]', applicationModal).forEach(button => button.addEventListener('click', closeApplicationModal));
+    applicationModal.addEventListener('click', event => {
+      if (event.target === applicationModal) closeApplicationModal();
+    });
+    applicationModal.addEventListener('close', () => {
+      if (opener) opener.focus();
+    });
+  }
+
   const questionnaire = $('[data-questionnaire]');
   if (questionnaire) {
     const panels = $$('[data-section-panel]', questionnaire), buttons = $$('[data-section-target]', questionnaire);

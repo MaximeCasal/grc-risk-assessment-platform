@@ -23,7 +23,7 @@ from .services import (applicable_questions, calculate_results, persist_bo_snaps
                        persist_it_app_snapshot)
 
 
-class DocumentationPageTests(SimpleTestCase):
+class DocumentationPageTests(TestCase):
     def test_documentation_is_public_and_explains_the_project(self):
         response = self.client.get(reverse("documentation"))
         self.assertEqual(response.status_code, 200)
@@ -32,6 +32,55 @@ class DocumentationPageTests(SimpleTestCase):
         self.assertContains(response, "La place de l’intelligence artificielle")
         self.assertContains(response, "Ce que je ne revendique pas")
         self.assertNotContains(response, reverse("switch_user"))
+
+
+class HomePageTests(TestCase):
+    def test_public_header_exposes_the_three_project_paths_without_duplicate_home_section(self):
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Du contexte à la mise en pratique.", count=1)
+        self.assertContains(response, "Découvrir l’entreprise")
+        self.assertContains(response, "Comprendre ma démarche")
+        self.assertContains(response, "Explorer le cas pratique")
+        self.assertNotContains(response, 'class="portfolio-section discovery-paths"')
+
+        company_response = self.client.get(reverse("company"))
+        self.assertContains(company_response, 'href="%s" aria-current="page"' % reverse("company"))
+
+    def test_application_cards_open_detailed_modal_without_navigation(self):
+        application = Application.objects.create(
+            code="APP-901",
+            name="TestSphere",
+            domain="Gestion client",
+            business_owner_name="Claire Moreau",
+            description="Application de test pour la fiche détaillée.",
+            functions="Suivi des demandes clients",
+            users="Équipe relation client",
+            data="Coordonnées et historique",
+            relations="Échanges avec OrivERP",
+        )
+
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-home-app-open="home-app-%s"' % application.pk)
+        self.assertContains(response, 'id="application-modal"')
+        self.assertContains(response, "Application de test pour la fiche détaillée.")
+        self.assertContains(response, "Claire Moreau")
+        self.assertNotContains(response, 'href="/applications/%s/' % application.pk)
+
+    def test_public_portfolio_routes_are_available_without_profile_selection(self):
+        for route_name in ("home", "company", "methodology", "case_study", "public_explore"):
+            with self.subTest(route=route_name):
+                response = self.client.get(reverse(route_name))
+                self.assertEqual(response.status_code, 200)
+                self.assertNotContains(response, reverse("switch_user"))
+
+    def test_public_portfolio_pages_are_read_only(self):
+        for route_name in ("company", "methodology", "case_study", "public_explore"):
+            with self.subTest(route=route_name):
+                self.assertEqual(self.client.post(reverse(route_name)).status_code, 405)
 
 
 class BOScoringReferenceTests(SimpleTestCase):
@@ -769,12 +818,12 @@ class IsraAcceptanceTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotIn("_auth_user_id", self.client.session)
 
-    def test_logout_returns_to_home_with_switch_user_access(self):
+    def test_logout_returns_to_public_home_without_profile_gate(self):
         self.client.force_login(self.analyst)
         response = self.client.post(reverse("logout"), follow=True)
         self.assertRedirects(response, reverse("home"))
-        self.assertContains(response, reverse("switch_user"))
-        self.assertContains(response, "Switch user")
+        self.assertNotContains(response, reverse("switch_user"))
+        self.assertContains(response, "Projet personnel GRC")
 
     @override_settings(
         DEMO_READ_ONLY=True,

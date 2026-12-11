@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Parcours guidé ISRA — Orivane{% endblock %}
+{% block body_class %}portfolio-public guided-case-page{% endblock %}
+{% block content %}
+{% if campaign %}
+<div class="guided-shell" data-guided-case>
+  <aside class="guided-nav">
+    <a href="{% url 'case_study' %}">Quitter le parcours</a>
+    <p class="portfolio-kicker">{{ campaign.application.name }}</p>
+    <h1>Une ISRA en sept étapes</h1>
+    <div class="guided-progress"><span data-guided-current>1</span> sur 7<div><i data-guided-progress></i></div></div>
+    <ol>
+      <li><button type="button" class="active" data-guided-target="0">Comprendre l’application</button></li>
+      <li><button type="button" data-guided-target="1">Enjeux métier</button></li>
+      <li><button type="button" data-guided-target="2">Environnement technique</button></li>
+      <li><button type="button" data-guided-target="3">Lire les résultats</button></li>
+      <li><button type="button" data-guided-target="4">Scénarios de risque</button></li>
+      <li><button type="button" data-guided-target="5">Appréciation finale</button></li>
+      <li><button type="button" data-guided-target="6">Vision portefeuille</button></li>
+    </ol>
+  </aside>
+  <main class="guided-content">
+    <section data-guided-panel>
+      <p class="portfolio-kicker">Étape 1 · Périmètre</p><h2>{{ app.name }} : comprendre le rôle avant les contrôles.</h2><p class="guided-intro">{{ app.description }}</p>
+      <dl class="record-definition"><div><dt>Domaine</dt><dd>{{ app.domain }}</dd></div><div><dt>Responsable métier</dt><dd>{{ app.business_owner_name }}</dd></div><div><dt>Fonctions</dt><dd>{{ app.functions }}</dd></div><div><dt>Utilisateurs</dt><dd>{{ app.users }}</dd></div><div><dt>Données</dt><dd>{{ app.data }}</dd></div><div><dt>Dépendances fonctionnelles</dt><dd>{{ app.relations }}</dd></div></dl>
+      <div class="evidence-note">Les informations d’hébergement et d’architecture ne figurent pas dans la fiche fonctionnelle : elles doivent être collectées séparément.</div>
+    </section>
+    <section data-guided-panel hidden>
+      <p class="portfolio-kicker">Étape 2 · Regard métier</p><h2>Qualifier les besoins et les conséquences avec le Business Owner.</h2><p class="guided-intro">Le questionnaire BO produit deux profils CIA indépendants : B pour le besoin de protection, M pour les conséquences métier crédibles. Les informations de contexte et les contrôles ne sont pas convertis en points de criticité.</p>
+      {% if bo_assignment %}<article class="guided-dossier"><span>{{ bo_assignment.template.title }}</span><h3>{{ bo_assignment.respondent.get_full_name }}</h3><p>{{ bo_assignment.get_status_display }} le {{ bo_assignment.submitted_at|date:'d/m/Y' }}</p><a href="{% url 'public_results' bo_assignment.pk %}">Consulter les questions, réponses et justifications</a></article>{% endif %}
+    </section>
+    <section data-guided-panel hidden>
+      <p class="portfolio-kicker">Étape 3 · Regard technique</p><h2>Examiner l’application, ses accès, ses interfaces et ses contrôles.</h2><p class="guided-intro">Le questionnaire IT calcule des indicateurs moyens d’écart de contrôle par famille. Une ouverture Internet est une information d’exposition, pas automatiquement une faiblesse ; une information inconnue reste à clarifier.</p>
+      {% if it_assignment %}<article class="guided-dossier"><span>{{ it_assignment.template.title }}</span><h3>{{ it_assignment.respondent.get_full_name }}</h3><p>{{ it_assignment.get_status_display }} le {{ it_assignment.submitted_at|date:'d/m/Y' }}</p><a href="{% url 'public_results' it_assignment.pk %}">Consulter les questions, réponses et justifications</a></article>{% endif %}
+    </section>
+    <section data-guided-panel hidden>
+      <p class="portfolio-kicker">Étape 4 · Indicateurs</p><h2>Lire les résultats sans les confondre avec le risque.</h2>
+      <div class="guided-result-grid">{% if bo_assignment.bo_summary %}{% for row in bo_assignment.bo_summary.rows %}<article><h3>{{ row.label }}</h3><p><span>Besoin B</span><strong>{{ row.protection.value|default:"—" }}/5</strong></p><p><span>Impact M</span><strong>{{ row.impact.value|default:"—" }}/5</strong></p></article>{% endfor %}{% endif %}</div>
+      <div class="evidence-note">Ces valeurs servent de repères. Elles ne décrivent ni une vraisemblance, ni un scénario, ni un niveau de risque global.</div>
+    </section>
+    <section data-guided-panel hidden>
+      <p class="portfolio-kicker">Étape 5 · Analyse</p><h2>Passer des informations collectées aux scénarios documentés.</h2><p class="guided-intro">Les liens ci-dessous reflètent les champs rédigés dans le dossier. Aucune causalité supplémentaire n’est générée à partir des scores.</p>
+      <div class="guided-scenarios">{% for scenario in scenarios %}<details><summary><span>{{ scenario.reference }}</span><strong>{{ scenario.title }}</strong><small>{{ scenario.residual_risk|default:"Résiduel non renseigné" }}</small></summary><p>{{ scenario.description }}</p><dl><div><dt>Événement redouté</dt><dd>{{ scenario.feared_event }}</dd></div><div><dt>Faiblesses</dt><dd>{{ scenario.weaknesses }}</dd></div><div><dt>Mesures</dt><dd>{{ scenario.existing_measures }}</dd></div><div><dt>Traitement</dt><dd>{{ scenario.treatment }}</dd></div></dl></details>{% endfor %}</div>
+    </section>
+    <section data-guided-panel hidden>
+      <p class="portfolio-kicker">Étape 6 · Jugement analyste</p><h2>L’appréciation finale est explicite, argumentée et historisée.</h2>
+      {% for conclusion in conclusions %}<article class="guided-conclusion"><span class="risk-level {{ conclusion.level|lower }}">{{ conclusion.get_level_display }}</span><p>{{ conclusion.justification }}</p><small>{{ conclusion.author.get_full_name }} · {{ conclusion.created_at|date:'d/m/Y H:i' }}</small></article>{% endfor %}
+      <div class="evidence-note">Le niveau n’est pas calculé automatiquement. Il engage le jugement de l’analyste au regard des éléments disponibles et de leurs limites.</div>
+    </section>
+    <section data-guided-panel hidden>
+      <p class="portfolio-kicker">Étape 7 · Système d’information</p><h2>Replacer {{ app.name }} dans ses dépendances.</h2>
+      <div class="guided-interfaces">{% for edge in interfaces %}<article><b>{{ edge.source.name }} vers {{ edge.target.name }}</b><span>{{ edge.flow_type }}</span><small>{{ edge.get_criticality_display }} · {{ edge.frequency }}</small></article>{% endfor %}</div>
+      <div class="guided-finish"><p>Le dossier individuel prend sens lorsqu’il est rapproché des autres applications, processus et interfaces.</p><a href="{% url 'public_explore' %}">Continuer en exploration libre</a></div>
+    </section>
+    <footer class="guided-controls"><button type="button" class="secondary" data-guided-prev disabled>Précédent</button><button type="button" data-guided-next>Étape suivante</button></footer>
+  </main>
+</div>
+{% else %}<div class="portfolio-page-hero"><h1>Aucun cas guidé disponible.</h1><p>Une campagne terminée comportant des données exploitables est nécessaire.</p></div>{% endif %}
+{% endblock %}

@@ -1,6 +1,8 @@
-# Orivane ISRA
+# Orivane — Portfolio personnel GRC et étude de cas ISRA
 
-Application Django en français présentant un processus complet d’Information Security Risk Assessment pour l’entreprise fictive Orivane Distribution. Elle sépare les besoins et impacts métier, les faiblesses des contrôles techniques, les scénarios de risque et l’appréciation globale décidée par l’analyste GRC.
+Site Django en français présentant une démarche personnelle autour des Information Security Risk Assessments. Orivane Distribution n’est pas un logiciel GRC : c’est l’entreprise fictive utilisée pour mettre cette réflexion à l’épreuve dans un environnement cohérent.
+
+Le parcours public distingue le contexte de l’entreprise, la démarche méthodologique et le cas pratique en lecture seule. Les besoins et impacts métier, les écarts de contrôle techniques, les scénarios de risque et l’appréciation globale de l’analyste restent volontairement séparés.
 
 ## État actuel de la démonstration
 
@@ -33,9 +35,11 @@ python manage.py runserver
 
 Ouvrir ensuite :
 
-- présentation : `http://127.0.0.1:8000/` ;
-- démarche personnelle et documentation du projet : `http://127.0.0.1:8000/documentation/` ;
-- sélection d’un profil : `http://127.0.0.1:8000/switch-user/`.
+- accueil du portfolio : `http://127.0.0.1:8000/` ;
+- présentation de l’entreprise fictive : `http://127.0.0.1:8000/entreprise/` ;
+- démarche personnelle et documentation : `http://127.0.0.1:8000/demarche/` ;
+- cas pratique public en lecture seule : `http://127.0.0.1:8000/cas-pratique/` ;
+- parcours guidé StockFlow : `http://127.0.0.1:8000/cas-pratique/parcours-guide/`.
 
 Il ne faut pas exécuter `python manage.py seed_demo --confirm-reset` pour un lancement normal : cette commande réinitialise volontairement le référentiel et supprime les campagnes, attributions, réponses, demandes d’aide, scénarios et appréciations existants. Sans le drapeau explicite `--confirm-reset`, la commande refuse de s’exécuter.
 
@@ -56,9 +60,9 @@ Le fichier `.env` sert à l’environnement de développement configuré dans VS
 $env:DJANGO_SECRET_KEY="une-cle-secrete"
 ```
 
-## Profils disponibles
+## Profils internes conservés
 
-Le bouton « Let’s play » permet de choisir directement l’un des trois Veilleurs ci-dessous, sans saisir d’identifiant ni de mot de passe. Le tableau de bord est ensuite ouvert avec les données et les autorisations du profil sélectionné. Le changement de rôle dans la barre latérale permet de revenir au sélecteur à tout moment.
+Le parcours public ne demande plus de choisir un personnage : il ouvre directement les dossiers en lecture seule. Les trois comptes de démonstration ci-dessous restent disponibles pour tester séparément les mécanismes historiques de rôles et les fonctions d’administration autorisées.
 
 Seuls les comptes actifs dont le nom commence par `demo_`, qui possèdent un rôle applicatif et ne sont pas membres du personnel Django sont proposés. Un compte extérieur, inactif ou administratif ne peut donc pas être sélectionné par ce parcours.
 
@@ -168,7 +172,7 @@ python manage.py test
 python manage.py check --deploy
 ```
 
-La suite comporte actuellement 47 tests. Elle couvre notamment la documentation publique, les imports, les calculs BO et IT V4, les règles de visibilité, les permissions, la soumission, les instantanés de résultats, les exports XLSX, les scénarios, la clôture des campagnes, les protections contre une réinitialisation accidentelle, la disponibilité du changement de profil hors documentation, le rejet des comptes non autorisés, le mode de démonstration publique en lecture seule et la modification limitée à la dernière campagne terminée.
+La suite comporte actuellement 50 tests. Elle couvre notamment les pages publiques du portfolio, leur accès sans sélection de profil, leur caractère non modifiable, les imports, les calculs BO et IT V4, les règles de visibilité, les permissions, la soumission, les instantanés de résultats, les exports XLSX, les scénarios, la clôture des campagnes, les protections contre une réinitialisation accidentelle, le mode de démonstration publique en lecture seule et la modification limitée à la dernière campagne terminée.
 
 ## Limites actuelles
 

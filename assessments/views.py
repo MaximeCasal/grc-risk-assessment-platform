@@ -9,7 +9,7 @@ from django.db.models import Max, OuterRef, Subquery
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_safe
 from .forms import AssignmentForm, CampaignForm, ConclusionForm, ScenarioForm
 from .models import (Answer, Application, ApplicationInterface, Assignment, Campaign, Category, HelpRequest,
                      Question, QuestionnaireTemplate, RiskConclusion, RiskScenario,
@@ -40,18 +40,169 @@ VEILLEUR_PERSONAS = {
 }
 
 
-def home(request):
-    return render(request, "assessments/home.html", {
-        "applications": Application.objects.all()[:10],
-        "application_count": Application.objects.count(),
-        "interface_count": ApplicationInterface.objects.count(),
+def _public_portfolio_context():
+    latest_conclusion = RiskConclusion.objects.filter(
+        campaign__application=OuterRef("pk"), is_validated=True
+    ).order_by("-created_at", "-pk")
+    applications = list(
+        Application.objects.prefetch_related("campaigns").annotate(
+            latest_risk_level=Subquery(latest_conclusion.values("level")[:1])
+        ).order_by("code")
+    )
+    risk_labels = dict(RiskConclusion.LEVELS)
+    for application in applications:
+        application.latest_risk_label = risk_labels.get(
+            application.latest_risk_level, "Non évaluée"
+        )
+    interfaces = list(
+        ApplicationInterface.objects.select_related("source", "target")
+    )
+    return {
+        "applications": applications,
+        "interfaces": interfaces,
+        "application_count": len(applications),
+        "interface_count": len(interfaces),
         "campaign_count": Campaign.objects.count(),
+        "assignment_count": Assignment.objects.filter(status=Assignment.SUBMITTED).count(),
+        "scenario_count": RiskScenario.objects.count(),
+        "conclusion_count": RiskConclusion.objects.filter(is_validated=True).count(),
         "portfolio_url": settings.PORTFOLIO_URL,
+    }
+
+
+@require_safe
+def home(request):
+    return render(request, "assessments/home.html", _public_portfolio_context())
+
+
+@require_safe
+def company(request):
+    return render(request, "assessments/company.html", _public_portfolio_context())
+
+
+@require_safe
+def documentation(request):
+    context = _public_portfolio_context()
+    context.update({
+        "bo_question_count": Question.objects.filter(
+            section__template__code="ISRA-BO-V4"
+        ).count(),
+        "it_question_count": Question.objects.filter(
+            section__template__code="ISRA-IT-APP-V4"
+        ).count(),
+    })
+    return render(request, "assessments/documentation.html", context)
+
+
+def _representative_campaign():
+    campaign = (
+        Campaign.objects.filter(application__code="APP-002", status=Campaign.CLOSED)
+        .select_related("application")
+        .prefetch_related("assignments__template", "scenarios", "conclusions")
+        .order_by("-created_at", "-pk")
+        .first()
+    )
+    if campaign is None:
+        campaign = (
+            Campaign.objects.filter(status=Campaign.CLOSED)
+            .select_related("application")
+            .prefetch_related("assignments__template", "scenarios", "conclusions")
+            .order_by("-created_at", "-pk")
+            .first()
+        )
+    return campaign
+
+
+@require_safe
+def case_study(request):
+    context = _public_portfolio_context()
+    context["representative_campaign"] = _representative_campaign()
+    return render(request, "assessments/case_study.html", context)
+
+
+@require_safe
+def public_explore(request):
+    context = _public_portfolio_context()
+    context["campaigns"] = Campaign.objects.select_related("application").prefetch_related(
+        "assignments", "scenarios", "conclusions"
+    ).order_by("application__code", "-created_at")
+    return render(request, "assessments/public_explore.html", context)
+
+
+@require_safe
+def public_application_detail(request, pk):
+    app = get_object_or_404(
+        Application.objects.prefetch_related("campaigns__conclusions"), pk=pk
+    )
+    latest = RiskConclusion.objects.filter(
+        campaign__application=app, is_validated=True
+    ).order_by("-created_at", "-pk").first()
+    return render(request, "assessments/public_application_detail.html", {
+        "app": app,
+        "latest": latest,
+        "outgoing_interfaces": app.outgoing_interfaces.select_related("target"),
+        "incoming_interfaces": app.incoming_interfaces.select_related("source"),
     })
 
 
-def documentation(request):
-    return render(request, "assessments/documentation.html")
+@require_safe
+def public_campaign_detail(request, pk):
+    campaign = get_object_or_404(
+        Campaign.objects.select_related("application").prefetch_related(
+            "assignments__template", "assignments__respondent", "scenarios",
+            "conclusions__author"
+        ),
+        pk=pk,
+    )
+    assignments = list(campaign.assignments.all())
+    _attach_assignment_summaries(assignments)
+    return render(request, "assessments/public_campaign_detail.html", {
+        "campaign": campaign,
+        "assignments": assignments,
+    })
+
+
+@require_safe
+def public_results(request, pk):
+    assignment = get_object_or_404(
+        Assignment.objects.select_related(
+            "template", "respondent", "campaign__application"
+        ),
+        pk=pk,
+        status=Assignment.SUBMITTED,
+    )
+    result_data = calculate_results(assignment)
+    if assignment.template.questionnaire_type == QuestionnaireTemplate.BO:
+        snapshot = getattr(assignment, "bo_score_snapshot", None)
+        if snapshot:
+            result_data["bo"] = snapshot.result
+    return render(request, "assessments/public_results.html", {
+        "assignment": assignment,
+        "results": result_data,
+    })
+
+
+@require_safe
+def guided_case(request):
+    campaign = _representative_campaign()
+    if campaign is None:
+        return render(request, "assessments/guided_case.html", {"campaign": None})
+    assignments = list(
+        campaign.assignments.select_related("template", "respondent")
+    )
+    _attach_assignment_summaries(assignments)
+    bo_assignment = next((a for a in assignments if a.template.questionnaire_type == QuestionnaireTemplate.BO), None)
+    it_assignment = next((a for a in assignments if a.template.questionnaire_type == QuestionnaireTemplate.IT_APP), None)
+    return render(request, "assessments/guided_case.html", {
+        "campaign": campaign,
+        "app": campaign.application,
+        "bo_assignment": bo_assignment,
+        "it_assignment": it_assignment,
+        "interfaces": list(campaign.application.incoming_interfaces.select_related("source"))
+                      + list(campaign.application.outgoing_interfaces.select_related("target")),
+        "scenarios": campaign.scenarios.all(),
+        "conclusions": campaign.conclusions.filter(is_validated=True).select_related("author"),
+    })
 
 
 def switch_user(request):
@@ -132,7 +283,9 @@ def _attach_assignment_summaries(assignments):
             assignment.template.questionnaire_type == QuestionnaireTemplate.BO
             and assignment.template.source_version == "V4"
         ):
-            indicators = calculate_results(assignment)["bo"]["indicators"]
+            snapshot = getattr(assignment, "bo_score_snapshot", None)
+            bo_result = snapshot.result if snapshot else calculate_results(assignment)["bo"]
+            indicators = bo_result["indicators"]
             rows = []
             for dimension, label in dimensions:
                 protection = indicators[f"B_{dimension}"]

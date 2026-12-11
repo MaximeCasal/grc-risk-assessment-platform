@@ -3,7 +3,15 @@ from . import views
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("entreprise/", views.company, name="company"),
+    path("demarche/", views.documentation, name="methodology"),
     path("documentation/", views.documentation, name="documentation"),
+    path("cas-pratique/", views.case_study, name="case_study"),
+    path("cas-pratique/parcours-guide/", views.guided_case, name="guided_case"),
+    path("cas-pratique/explorer/", views.public_explore, name="public_explore"),
+    path("cas-pratique/applications/<int:pk>/", views.public_application_detail, name="public_application_detail"),
+    path("cas-pratique/evaluations/<int:pk>/", views.public_campaign_detail, name="public_campaign_detail"),
+    path("cas-pratique/questionnaires/<int:pk>/", views.public_results, name="public_results"),
     path("tableau-de-bord/", views.dashboard, name="dashboard"),
     path("applications/<int:pk>/", views.application_detail, name="application_detail"),
     path("applications/<int:application_id>/evaluations/nouvelle/", views.campaign_create, name="campaign_create"),

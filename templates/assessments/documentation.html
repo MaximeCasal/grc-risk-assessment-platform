@@ -5,13 +5,6 @@
 {% block body_class %}documentation-body{% endblock %}
 {% block content %}
 <div class="doc-page">
-  <nav class="doc-topbar" aria-label="Navigation de la documentation">
-    <a class="brand dark" href="{% url 'home' %}"><span>O</span> Orivane ISRA</a>
-    <div>
-      <a href="{% url 'home' %}">Présentation</a>
-    </div>
-  </nav>
-
   <header class="doc-hero">
     <p class="eyebrow">Démarche personnelle · Portfolio GRC</p>
     <h1>Orivane n’est pas d’abord un site. C’est une manière de questionner l’ISRA.</h1>
@@ -30,10 +23,11 @@
       <a href="#terrain">Pourquoi Orivane</a>
       <a href="#interlocuteurs">Deux interlocuteurs</a>
       <a href="#methode">Évolution de la méthode</a>
+      <a href="#experimentations">Expérimentations</a>
       <a href="#risque">Du constat au risque</a>
       <a href="#operationnel">Réalité opérationnelle</a>
       <a href="#ia">Place de l’IA</a>
-      <a href="#portee">Portée et limites</a>
+      <a href="#limites">Portée et limites</a>
     </aside>
 
     <article class="doc-content">
@@ -130,8 +124,20 @@
         </div>
       </section>
 
+      <section id="experimentations" class="doc-section">
+        <p class="section-number">05 — Expérimentations pédagogiques</p>
+        <h2>Observer l’effet d’une méthode d’agrégation</h2>
+        <p class="section-intro">Ce module utilise des données illustratives dans le navigateur. Il ne lit ni ne modifie aucune évaluation enregistrée et ne démontre pas qu’une méthode est universellement préférable.</p>
+        <div class="method-lab" data-dilution-lab>
+          <div class="lab-controls"><label>Valeur importante <input type="range" min="1" max="5" value="5" step="1" data-lab-high><output data-lab-high-output>5</output></label><label>Nombre de valeurs faibles <input type="range" min="0" max="12" value="4" step="1" data-lab-count><output data-lab-count-output>4</output></label><label>Valeur faible <input type="range" min="0" max="3" value="1" step="1" data-lab-low><output data-lab-low-output>1</output></label><button type="button" class="secondary" data-lab-reset>Réinitialiser</button></div>
+          <div class="lab-results"><article><span>Moyenne arithmétique</span><strong data-lab-mean>1,8</strong><div><i data-lab-mean-bar></i></div><p>Répond à une logique de niveau moyen ; elle peut être sensible au nombre de valeurs.</p></article><article><span>Maximum</span><strong data-lab-max>5,0</strong><div><i data-lab-max-bar></i></div><p>Conserve la valeur la plus élevée ; elle exige d’en vérifier la justification.</p></article></div>
+          <p class="lab-reading" data-lab-reading></p>
+        </div>
+        <div class="unknown-lab" data-unknown-lab><h3>Zéro, inconnue et non applicable ne sont pas interchangeables</h3><div><button type="button" class="active" data-unknown-state="zero">0 connu</button><button type="button" data-unknown-state="unknown">Inconnue</button><button type="button" data-unknown-state="na">Non applicable</button></div><p data-unknown-explanation>Une valeur zéro est une réponse numérique connue. Elle contribue au calcul lorsqu’elle est applicable.</p></div>
+      </section>
+
       <section id="risque" class="doc-section">
-        <p class="section-number">05 — Analyse</p>
+        <p class="section-number">06 — Analyse</p>
         <h2>Du questionnaire au risque</h2>
         <p class="section-intro">Les indicateurs structurent les constats ; ils ne calculent pas le risque. Une faiblesse n’a de sens qu’une fois rapprochée d’une menace, d’une voie d’attaque, des contrôles existants et de conséquences contextualisées.</p>
         <ol class="doc-flow">
@@ -145,7 +151,7 @@
       </section>
 
       <section id="operationnel" class="doc-section">
-        <p class="section-number">06 — Réalité opérationnelle</p>
+        <p class="section-number">07 — Réalité opérationnelle</p>
         <h2>La profondeur a un coût</h2>
         <div class="doc-prose">
           <p>L’expérience de terrain m’a montré qu’une méthode ne vaut pas seulement par sa profondeur. Elle doit pouvoir vivre sur un parc important, avec des responsables disponibles, des échéances et une gouvernance. Une analyse détaillée peut apprendre beaucoup sur une application, mais elle devient inutile si l’organisation n’a pas la capacité de la conduire et de la maintenir.</p>
@@ -160,7 +166,7 @@
       </section>
 
       <section id="ia" class="doc-section">
-        <p class="section-number">07 — Transparence</p>
+        <p class="section-number">08 — Transparence</p>
         <h2>La place de l’intelligence artificielle</h2>
         <div class="doc-prose">
           <p>L’IA a été utilisée comme outil d’assistance dans ce projet : pour explorer des idées, soutenir la rédaction et simuler des interlocuteurs fictifs. Pour neuf applications autres que StockFlow, ChatGPT a notamment été sollicité pour jouer des rôles de Business Owner et d’IT Application Owner afin de produire une matière de démonstration. Les réponses et scénarios issus de cette simulation ne constituent pas des preuves d’audit réel.</p>
@@ -169,8 +175,8 @@
         </div>
       </section>
 
-      <section id="portee" class="doc-section">
-        <p class="section-number">08 — Portée</p>
+      <section id="limites" class="doc-section">
+        <p class="section-number">09 — Portée et limites</p>
         <h2>Ce que le projet démontre — et ce qu’il ne démontre pas</h2>
         <div class="scope-columns">
           <div>
@@ -199,16 +205,16 @@
         <div class="implemented">
           <h3>Ce qui est effectivement implémenté aujourd’hui</h3>
           <div>
-            <span>campagnes par application</span><span>questionnaires BO et IT V4</span><span>routage par catégories</span><span>brouillons et demandes d’aide</span><span>résultats explicables</span><span>instantanés versionnés</span><span>exports XLSX</span><span>scénarios de risque</span><span>historique des appréciations</span><span>démonstration multi-rôles</span>
+            <span>campagnes par application</span><span>questionnaires BO et IT V4</span><span>routage par catégories</span><span>brouillons et demandes d’aide</span><span>résultats explicables</span><span>instantanés versionnés</span><span>exports XLSX</span><span>scénarios de risque</span><span>historique des appréciations</span><span>consultation publique en lecture seule</span>
           </div>
         </div>
       </section>
 
       <section class="doc-cta">
         <p class="eyebrow">Revenir au projet</p>
-        <h2>Retrouver la présentation d’Orivane Distribution.</h2>
-        <p>La page d’accueil présente le contexte fictif et les dix applications qui composent le terrain d’expérimentation.</p>
-        <a class="btn" href="{% url 'home' %}">Retour à la présentation</a>
+        <h2>Confronter la méthode au dossier StockFlow.</h2>
+        <p>Le parcours guidé relie les questionnaires, leurs indicateurs, les scénarios enregistrés et l’appréciation finale.</p>
+        <a class="btn" href="{% url 'guided_case' %}">Ouvrir le parcours guidé</a>
       </section>
     </article>
   </div>

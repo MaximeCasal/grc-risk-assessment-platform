@@ -3,36 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="{% block color_scheme %}light{% endblock %}">
+  <meta name="color-scheme" content="light">
   <title>{% block title %}Orivane ISRA{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261210-switch-user">
-  <link rel="stylesheet" href="{% static 'css/components.css' %}?v=20261017-layout-fix">
-  <link rel="stylesheet" href="{% static 'css/workflow.css' %}?v=20261017-layout-fix">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261211">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}?v=20261211">
+  <link rel="stylesheet" href="{% static 'css/workflow.css' %}?v=20261211">
+  <link rel="stylesheet" href="{% static 'css/results.css' %}?v=20261211">
+  <link rel="stylesheet" href="{% static 'css/enterprise.css' %}?v=20261211-enterprise-v1">
   {% block extra_head %}{% endblock %}
-  <link rel="stylesheet" href="{% static 'css/cyber.css' %}?v=20261210-documentation">
 </head>
-<body class="{% if user.is_authenticated %}app-shell{% endif %} {% block body_class %}{% endblock %}">
+<body class="enterprise-ui {% if user.is_authenticated %}authenticated{% endif %} {% block body_class %}{% endblock %}">
   {% if user.is_authenticated %}
-    <aside class="sidebar">
-      <a class="brand" href="{% url 'dashboard' %}"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8 20 6v5.8c0 4.9-3.3 8-8 9.4-4.7-1.4-8-4.5-8-9.4V6l8-3.2Z"/><path d="m8.8 12 2 2 4.5-4.5"/></svg></span><strong>Orivane</strong><small>ISRA</small></a>
-      <nav aria-label="Navigation principale">
-        <span class="nav-label">Espace de travail</span>
-        <a class="{% if request.resolver_match.url_name != 'home' and request.resolver_match.url_name != 'documentation' %}active{% endif %}" href="{% url 'dashboard' %}" {% if request.resolver_match.url_name != 'home' and request.resolver_match.url_name != 'documentation' %}aria-current="page"{% endif %}><i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></i>Tableau de bord</a>
-        <a class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5V5.8A2.8 2.8 0 0 1 6.8 3H20v16H6.8A2.8 2.8 0 0 0 4 21.8"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg></i>Présentation</a>
-        <a class="{% if request.resolver_match.url_name == 'documentation' %}active{% endif %}" href="{% url 'documentation' %}" {% if request.resolver_match.url_name == 'documentation' %}aria-current="page"{% endif %}><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg></i>Documentation</a>
-      </nav>
-      <div class="user-card">
-        <span class="avatar">{{ user.first_name|first|default:user.username|first }}{{ user.last_name|first }}</span>
-        <div><b>{{ user.get_full_name|default:user.username }}</b><small>{{ user.role_links.first.job_title|default:"Session sécurisée" }}</small></div>
-        {% if request.resolver_match.url_name != 'documentation' %}<a class="user-switch" href="{% url 'switch_user' %}">Switch user</a>{% endif %}
-      </div>
-    </aside>
+  <header class="topbar">
+    <a class="product-brand" href="{% url 'dashboard' %}"><span aria-hidden="true">O</span><strong>Orivane <em>ISRA</em></strong></a>
+    <nav aria-label="Navigation principale">
+      <a class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">Vue d’ensemble</a>
+      <a class="{% if request.resolver_match.url_name == 'application_detail' %}active{% endif %}" href="{% url 'dashboard' %}#application-map">Cartographie</a>
+      <a class="{% if request.resolver_match.url_name == 'campaign_detail' %}active{% endif %}" href="{% url 'dashboard' %}#evaluations">Évaluations</a>
+      <a class="{% if request.resolver_match.url_name == 'questionnaire' %}active{% endif %}" href="{% url 'dashboard' %}#questionnaires">Questionnaires</a>
+      <a class="{% if request.resolver_match.url_name == 'documentation' %}active{% endif %}" href="{% url 'documentation' %}">Documentation</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="help-trigger" type="button" data-tour-start aria-label="Afficher le guide">Aide</button>
+      {% if request.resolver_match.url_name != 'documentation' %}<a class="profile-link" href="{% url 'switch_user' %}"><span>{{ user.first_name|first }}{{ user.last_name|first }}</span><b>{{ user.get_full_name|default:user.username }}</b><small>{{ user.role_links.first.job_title|default:'Utilisateur' }}</small><i class="sr-only">Switch user</i></a>{% endif %}
+    </div>
+  </header>
   {% endif %}
   <main id="main-content">
     <a class="skip-link" href="#main-content">Aller au contenu</a>
     {% if messages %}<div class="messages">{% for message in messages %}<p class="{{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
     {% block content %}{% endblock %}
   </main>
+
+  {% if user.is_authenticated %}
+  <div class="product-tour" data-product-tour hidden aria-hidden="true">
+    <div class="tour-backdrop"></div>
+    <section class="tour-dialog" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+      <button type="button" class="tour-close" data-tour-close aria-label="Fermer le guide">×</button>
+      <small data-tour-count>1 / 5</small><h2 id="tour-title" data-tour-title>Bienvenue dans Orivane ISRA</h2><p data-tour-text>Cette vue rassemble les informations nécessaires au suivi des risques applicatifs.</p>
+      <div class="tour-progress" aria-hidden="true"><span data-tour-progress></span></div>
+      <footer><button type="button" class="secondary" data-tour-skip>Passer le guide</button><button type="button" data-tour-next>Suivant</button></footer>
+    </section>
+  </div>
+  {% endif %}
   <script>document.querySelectorAll('[data-exclusive]').forEach(x=>x.addEventListener('change',e=>{if(e.target.checked)e.target.closest('.options').querySelectorAll('input').forEach(i=>{if(i!==e.target)i.checked=false})}));</script>
+  <script src="{% static 'js/enterprise.js' %}?v=20261211-enterprise-v1"></script>
 </body>
 </html>

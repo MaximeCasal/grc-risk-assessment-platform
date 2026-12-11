@@ -12,7 +12,7 @@ La base `db.sqlite3` fournie contient les données de démonstration actuellemen
 - 1 536 réponses ;
 - 50 scénarios de risque ;
 - 10 appréciations globales ;
-- 10 comptes actifs.
+- 3 comptes actifs, incarnant les trois Veilleurs de l’expédition.
 
 Ces données sont conservées lors d’un lancement normal et lors de l’exécution de `python manage.py migrate`.
 
@@ -58,22 +58,15 @@ $env:DJANGO_SECRET_KEY="une-cle-secrete"
 
 ## Profils disponibles
 
-Le bouton « Switch user » permet de choisir directement l’un des dix profils ci-dessous, sans saisir d’identifiant ni de mot de passe. Le tableau de bord est ensuite ouvert avec les données et les autorisations du profil sélectionné. L’icône de changement d’utilisateur dans la barre latérale permet de revenir au sélecteur à tout moment.
+Le bouton « Let’s play » permet de choisir directement l’un des trois Veilleurs ci-dessous, sans saisir d’identifiant ni de mot de passe. Le tableau de bord est ensuite ouvert avec les données et les autorisations du profil sélectionné. Le changement de rôle dans la barre latérale permet de revenir au sélecteur à tout moment.
 
 Seuls les comptes actifs dont le nom commence par `demo_`, qui possèdent un rôle applicatif et ne sont pas membres du personnel Django sont proposés. Un compte extérieur, inactif ou administratif ne peut donc pas être sélectionné par ce parcours.
 
 | Profil technique | Personne | Fonction | Accès applicatif |
 |---|---|---|---|
-| `demo_dsi` | Claire Moreau | DSI | Analyste |
-| `demo_rssi` | Thomas Perrin | RSSI | Analyste |
-| `demo_grc` | Julie Bernard | Analyste sécurité et conformité | Analyste |
-| `demo_it_app` | Nicolas Garnier | Responsable applications métier | Responsable IT Application |
-| `demo_infra` | Sophie Lambert | Responsable infrastructure | Responsable IT Application |
-| `demo_bo` | Élodie Martin | Directrice financière | Business Owner |
-| `demo_ops` | Karim Benali | Directeur des opérations | Business Owner |
-| `demo_commercial` | Antoine Lefèvre | Directeur commercial | Business Owner |
-| `demo_rh` | Camille Dubois | Responsable RH | Business Owner |
-| `demo_qualite` | Marc Delmas | Responsable qualité et traçabilité | Business Owner |
+| `demo_dsi` | Claire Moreau | DSI | Analyste et regard métier |
+| `demo_rssi` | Thomas Perrin | RSSI | Analyste et regard technique |
+| `demo_grc` | Julie Bernard | Analyste sécurité et conformité | Analyste GRC |
 
 ## Parcours applicatif
 

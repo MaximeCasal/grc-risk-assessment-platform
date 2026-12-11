@@ -27,6 +27,26 @@ class Application(models.Model):
     def __str__(self): return f"{self.code} — {self.name}"
 
 
+class ApplicationInterface(models.Model):
+    LOW, MEDIUM, HIGH, CRITICAL = "LOW", "MEDIUM", "HIGH", "CRITICAL"
+    CRITICALITIES = [(LOW, "Faible"), (MEDIUM, "Modérée"), (HIGH, "Importante"), (CRITICAL, "Critique")]
+    source = models.ForeignKey(Application, on_delete=models.CASCADE, related_name="outgoing_interfaces")
+    target = models.ForeignKey(Application, on_delete=models.CASCADE, related_name="incoming_interfaces")
+    flow_type = models.CharField(max_length=100)
+    data_exchanged = models.TextField()
+    business_process = models.CharField(max_length=150)
+    criticality = models.CharField(max_length=12, choices=CRITICALITIES, default=MEDIUM)
+    frequency = models.CharField(max_length=80, blank=True)
+    dependency = models.TextField(blank=True)
+    comment = models.TextField(blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["source", "target", "flow_type"], name="unique_application_interface")]
+        ordering = ["source__code", "target__code", "flow_type"]
+
+    def __str__(self): return f"{self.source.name} → {self.target.name} ({self.flow_type})"
+
+
 class Campaign(models.Model):
     DRAFT, ACTIVE, CLOSED = "DRAFT", "ACTIVE", "CLOSED"
     application = models.ForeignKey(Application, on_delete=models.CASCADE, related_name="campaigns")

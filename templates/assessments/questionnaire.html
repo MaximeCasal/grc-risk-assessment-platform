@@ -1,59 +1,17 @@
-{% extends 'base.html' %}
-{% load assessment_tags %}
-{% block content %}
-<a class="back" href="{% url 'dashboard' %}">← Mes questionnaires</a>
-<div class="page-head">
-  <div><p class="eyebrow">{{ assignment.template.code }} · {{ assignment.get_status_display }}</p><h1>{{ assignment.template.title }}</h1></div>
-  <div class="progress"><span></span><b>Brouillon sauvegardable</b></div>
+{% extends 'base.html' %}{% load assessment_tags %}{% block title %}{{ assignment.template.title }} — Orivane ISRA{% endblock %}
+{% block content %}<div class="questionnaire-layout" data-questionnaire data-start-section="{{ assignment.last_section|default:1 }}">
+  <header class="questionnaire-header"><div><nav class="breadcrumbs"><a href="{% url 'dashboard' %}">Mes questionnaires</a><span>{{ assignment.template.code }}</span></nav><h1>{{ assignment.template.title }}</h1><p>Répondez selon les informations dont vous disposez. Vous pouvez sauvegarder votre progression à tout moment.</p></div><div class="questionnaire-progress"><span>{{ treated_count }} / {{ question_count }} réponses traitées</span><div><i style="width:{{ progress_percent }}%"></i></div><small>{{ progress_percent }}% complété</small></div></header>
+  <form method="post" id="questionnaire-form">{% csrf_token %}<input type="hidden" name="categories_present" value="1"><input type="hidden" id="last-section" name="last_section" value="{{ assignment.last_section }}">
+    <aside class="questionnaire-nav"><strong>Sections</strong><button class="active" type="button" data-section-target="scope"><span>0</span>Périmètre</button>{% for section, questions in grouped %}<button type="button" data-section-target="{{ section.order }}"><span>{{ section.order }}</span>{{ section.title }}<small>{{ questions|length }} questions</small></button>{% endfor %}{% if added %}<button type="button" data-section-target="added"><span>+</span>Questions ajoutées</button>{% endif %}</aside>
+    <div class="questionnaire-content">
+      <section class="questionnaire-section active" data-section-panel="scope"><span class="section-kicker">Configuration</span><h2>Périmètre du questionnaire</h2><p>Sélectionnez les catégories correspondant à l’application. Le socle commun reste toujours actif.</p><div class="scope-options">{% for c in categories %}<label><input type="checkbox" name="categories" value="{{ c.id }}" {% if c.id in selected_ids %}checked{% endif %}><span>{{ c.name }}</span></label>{% endfor %}</div><button name="action" value="save">Mettre à jour le périmètre</button><div class="guidance-box"><strong>Comment répondre ?</strong><p>Chaque question doit contenir une réponse ou faire l’objet d’une demande d’aide. Les commentaires permettent de préciser le contexte.</p></div></section>
+      {% for section, questions in grouped %}<section class="questionnaire-section" data-section-panel="{{ section.order }}" hidden><span class="section-kicker">Section {{ section.order|stringformat:'02d' }}</span><h2>{{ section.title }}</h2><p>{{ questions|length }} question{{ questions|length|pluralize }} dans cette section.</p><div class="question-list">{% for q in questions %}{% include 'assessments/question_card.html' %}{% endfor %}</div></section>{% endfor %}
+      {% if added %}<section class="questionnaire-section" data-section-panel="added" hidden><span class="section-kicker">Complément</span><h2>Questions ajoutées</h2><div class="question-list">{% for q in added %}{% include 'assessments/question_card.html' %}{% endfor %}</div></section>{% endif %}
+      <footer class="section-controls"><button class="secondary" type="button" data-section-prev disabled>Section précédente</button><span><b data-section-current>0</b> / <b data-section-total></b></span><button type="button" data-section-next>Section suivante</button></footer>
+    </div>
+    <div class="questionnaire-actions"><button class="secondary" name="action" value="save">Enregistrer le brouillon</button><button name="action" value="submit" onclick="return confirm('Soumettre définitivement ? Les réponses seront verrouillées.')">Soumettre le questionnaire</button></div>
+  </form>
 </div>
-
-<section class="answer-rule">
-  <b>Toutes les questions affichées doivent être traitées.</b>
-  <span>Vous pouvez soit répondre, soit envoyer une demande d’aide. Une demande d’aide valide la question même sans réponse sélectionnée.</span>
-</section>
-
-<form method="post" id="questionnaire-form">
-  {% csrf_token %}
-  <input type="hidden" name="categories_present" value="1">
-  <input type="hidden" id="last-section" name="last_section" value="{{ assignment.last_section }}">
-  <section class="scope">
-    <div><h2>Périmètre du questionnaire</h2><p>Le socle commun reste actif. Ajoutez ou retirez des catégories à tout moment ; les réponses masquées restent dans le brouillon jusqu’à la soumission.</p></div>
-    <div class="chips">{% for c in categories %}<label><input type="checkbox" name="categories" value="{{ c.id }}" {% if c.id in selected_ids %}checked{% endif %}> {{ c.name }}</label>{% endfor %}</div>
-    <button name="action" value="save">Mettre à jour le périmètre</button>
-  </section>
-
-  <nav class="section-nav" aria-label="Sections">{% for section, questions in grouped %}<a href="#section-{{ section.order }}">{{ section.order }}. {{ section.title }}</a>{% endfor %}{% if added %}<a href="#questions-ajoutees">Questions ajoutées</a>{% endif %}</nav>
-  {% for section, questions in grouped %}
-    <section class="question-section" data-section="{{ section.order }}" id="section-{{ section.order }}">
-      <div class="section-title"><span>{{ section.order|stringformat:'02d' }}</span><h2>{{ section.title }}</h2></div>
-      {% for q in questions %}{% include 'assessments/question_card.html' %}{% endfor %}
-    </section>
-  {% endfor %}
-  {% if added %}
-    <section class="question-section added" id="questions-ajoutees">
-      <div class="section-title"><span>+</span><h2>Questions ajoutées</h2></div>
-      <p>Ces questions ont été ajoutées à la fin du parcours après une modification du périmètre.</p>
-      {% for q in added %}{% include 'assessments/question_card.html' %}{% endfor %}
-    </section>
-  {% endif %}
-  <div class="sticky-actions"><button class="secondary" name="action" value="save">Enregistrer le brouillon</button><button name="action" value="submit" onclick="return confirm('Soumettre définitivement ? Les réponses seront verrouillées.')">Soumettre définitivement</button></div>
-</form>
-
 {% for q in applicable %}<form class="help-form" id="help-{{ q.id }}" method="post" action="{% url 'request_help' assignment.pk q.id %}">{% csrf_token %}</form>{% endfor %}
-
-<script>
-const sections=[...document.querySelectorAll('[data-section]')],position=document.querySelector('#last-section'),bar=document.querySelector('.progress span');
-const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){position.value=entry.target.dataset.section;bar.style.width=(100*(sections.indexOf(entry.target)+1)/sections.length)+'%'}}),{threshold:.12});
-sections.forEach(section=>observer.observe(section));
-document.querySelectorAll('.help-form').forEach(form=>form.addEventListener('submit',async event=>{
-  event.preventDefault();
-  const button=document.querySelector(`[form="${form.id}"][type="submit"]`);
-  const textarea=document.querySelector(`[form="${form.id}"][name="comment"]`);
-  button.disabled=true; button.textContent='Envoi…';
-  const data=new FormData(form); data.set('comment',textarea.value);
-  const response=await fetch(form.action,{method:'POST',body:data,headers:{'X-Requested-With':'XMLHttpRequest'}});
-  if(response.ok){const card=button.closest('.question');card.classList.add('help-requested');card.querySelector('.help-state').textContent='Aide demandée — cette question est validée même sans réponse.';button.textContent='Demande envoyée';}
-  else{button.disabled=false;button.textContent='Réessayer';}
-}));
-</script>
+<script>document.querySelectorAll('.help-form').forEach(form=>form.addEventListener('submit',async e=>{e.preventDefault();const b=document.querySelector(`[form="${form.id}"][type="submit"]`),t=document.querySelector(`[form="${form.id}"][name="comment"]`);b.disabled=true;b.textContent='Envoi…';const data=new FormData(form);data.set('comment',t.value);const response=await fetch(form.action,{method:'POST',body:data,headers:{'X-Requested-With':'XMLHttpRequest'}});if(response.ok){const card=b.closest('.question');card.classList.add('help-requested');card.querySelector('.help-state').textContent='Demande d’aide envoyée. Cette question est considérée comme traitée.';b.textContent='Demande envoyée'}else{b.disabled=false;b.textContent='Réessayer'}}));</script>
 {% endblock %}

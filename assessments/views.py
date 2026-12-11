@@ -11,16 +11,41 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from .forms import AssignmentForm, CampaignForm, ConclusionForm, ScenarioForm
-from .models import (Answer, Application, Assignment, Campaign, Category, HelpRequest,
+from .models import (Answer, Application, ApplicationInterface, Assignment, Campaign, Category, HelpRequest,
                      Question, QuestionnaireTemplate, RiskConclusion, RiskScenario,
                      UserRole)
 from .services import (applicable_questions, build_export, calculate_results, is_analyst,
                        persist_bo_snapshot, persist_it_app_snapshot)
 
 
+VEILLEUR_PERSONAS = {
+    "demo_dsi": {
+        "class_name": "La Stratège", "sigil": "S", "accent": "gold",
+        "specialty": "Vision du réseau et continuité des opérations",
+        "mission": "Relier les territoires, prioriser les expéditions et maintenir une vision d’ensemble.",
+        "motto": "Aucun système ne tient seul.",
+    },
+    "demo_rssi": {
+        "class_name": "La Sentinelle", "sigil": "V", "accent": "ember",
+        "specialty": "Défenses, faiblesses et scénarios de menace",
+        "mission": "Interroger les contrôles, révéler les angles morts et éprouver les défenses.",
+        "motto": "Ce qui reste invisible demeure vulnérable.",
+    },
+    "demo_grc": {
+        "class_name": "L’Arbitre", "sigil": "A", "accent": "sage",
+        "specialty": "Preuves, décisions et mémoire du risque",
+        "mission": "Rassembler les voix de l’expédition et documenter une appréciation défendable.",
+        "motto": "La décision appartient à celle qui peut l’expliquer.",
+    },
+}
+
+
 def home(request):
     return render(request, "assessments/home.html", {
         "applications": Application.objects.all()[:10],
+        "application_count": Application.objects.count(),
+        "interface_count": ApplicationInterface.objects.count(),
+        "campaign_count": Campaign.objects.count(),
         "portfolio_url": settings.PORTFOLIO_URL,
     })
 
@@ -30,15 +55,16 @@ def documentation(request):
 
 
 def switch_user(request):
+    allowed_usernames = tuple(VEILLEUR_PERSONAS)
     demo_users = list(
         User.objects.filter(
-            username__startswith="demo_", is_active=True, is_staff=False,
+            username__in=allowed_usernames, is_active=True, is_staff=False,
             role_links__isnull=False,
         )
         .prefetch_related("role_links")
         .distinct()
     )
-    role_order = {UserRole.ANALYST: 0, UserRole.IT_APP: 1, UserRole.BO: 2}
+    persona_order = {"demo_dsi": 0, "demo_rssi": 1, "demo_grc": 2}
     profiles = []
     for user in demo_users:
         role = user.role_links.all()[0]
@@ -46,11 +72,10 @@ def switch_user(request):
             "user": user,
             "role": role,
             "role_label": dict(UserRole.ROLES).get(role.role, role.role),
+            "persona": VEILLEUR_PERSONAS[user.username],
         })
     profiles.sort(key=lambda profile: (
-        role_order.get(profile["role"].role, 99),
-        profile["user"].last_name,
-        profile["user"].first_name,
+        persona_order.get(profile["user"].username, 99),
     ))
 
     if request.method == "POST":
@@ -156,11 +181,25 @@ def dashboard(request):
             Assignment.objects.select_related("template", "respondent", "campaign__application")
         )
         _attach_assignment_summaries(assignments)
+        submitted_count = sum(a.status == Assignment.SUBMITTED for a in assignments)
+        interfaces = list(ApplicationInterface.objects.select_related("source", "target"))
+        central_application = next((app for app in applications if app.code == "APP-001"), applications[0] if applications else None)
+        metrics = {
+            "applications": len(applications),
+            "interfaces": len(interfaces),
+            "active_campaigns": Campaign.objects.filter(status=Campaign.ACTIVE).count(),
+            "pending_assignments": sum(a.status != Assignment.SUBMITTED for a in assignments),
+            "submitted_count": submitted_count,
+            "scenarios": RiskScenario.objects.count(),
+        }
         return render(request, "assessments/dashboard.html", {
             "analyst": True, "applications": applications,
             "assignments": assignments,
             "help_requests": HelpRequest.objects.filter(resolved=False).select_related("assignment__template", "question", "author"),
             "templates": QuestionnaireTemplate.objects.prefetch_related("sections__questions"),
+            "persona": VEILLEUR_PERSONAS.get(request.user.username, VEILLEUR_PERSONAS["demo_grc"]),
+            "metrics": metrics, "interfaces": interfaces,
+            "central_application": central_application,
         })
     return render(request, "assessments/dashboard.html", {
         "analyst": False,
@@ -175,7 +214,25 @@ def application_detail(request, pk):
     latest = RiskConclusion.objects.filter(
         campaign__application=app, is_validated=True
     ).order_by("-created_at", "-pk").first()
-    return render(request, "assessments/application_detail.html", {"app": app, "latest": latest})
+    campaigns = app.campaigns.all()
+    territory_objectives = [
+        {"label": "Ouvrir une expédition", "complete": campaigns.exists()},
+        {"label": "Sceller les deux regards", "complete": Assignment.objects.filter(
+            campaign__application=app, status=Assignment.SUBMITTED
+        ).exists()},
+        {"label": "Donner forme aux menaces", "complete": RiskScenario.objects.filter(
+            campaign__application=app
+        ).exists()},
+        {"label": "Prononcer l’appréciation", "complete": latest is not None},
+    ]
+    territory_progress = sum(item["complete"] for item in territory_objectives) * 25
+    return render(request, "assessments/application_detail.html", {
+        "app": app, "latest": latest, "territory_objectives": territory_objectives,
+        "territory_progress": territory_progress,
+        "outgoing_interfaces": app.outgoing_interfaces.select_related("target"),
+        "incoming_interfaces": app.incoming_interfaces.select_related("source"),
+        "persona": VEILLEUR_PERSONAS.get(request.user.username, VEILLEUR_PERSONAS["demo_grc"]),
+    })
 
 
 @login_required
@@ -213,12 +270,34 @@ def campaign_detail(request, pk):
     if not is_analyst(request.user): raise PermissionDenied
     assignments = list(campaign.assignments.select_related("template", "respondent", "campaign__application"))
     _attach_assignment_summaries(assignments)
+    submitted_count = sum(a.status == Assignment.SUBMITTED for a in assignments)
+    has_assignments = bool(assignments)
+    has_submissions = submitted_count > 0
+    has_scenarios = campaign.scenarios.exists()
+    has_conclusion = campaign.conclusions.filter(is_validated=True).exists()
+    expedition_stages = [
+        {"label": "Périmètre", "detail": "Territoire identifié", "complete": True},
+        {"label": "Équipe", "detail": f"{len(assignments)} questionnaire(s)", "complete": has_assignments},
+        {"label": "Témoignages", "detail": f"{submitted_count} soumis", "complete": has_submissions},
+        {"label": "Scénarios", "detail": "Menaces documentées", "complete": has_scenarios},
+        {"label": "Conseil", "detail": "Appréciation rendue", "complete": has_conclusion},
+    ]
+    previous_complete = True
+    for stage in expedition_stages:
+        stage["unlocked"] = previous_complete
+        stage["state"] = "complete" if stage["complete"] else ("active" if previous_complete else "locked")
+        previous_complete = previous_complete and stage["complete"]
+    expedition_progress = sum(stage["complete"] for stage in expedition_stages) * 20
     return render(request, "assessments/campaign_detail.html", {
         "campaign": campaign,
         "assignments": assignments,
         "can_modify_campaign": _campaign_can_be_modified(campaign),
         "can_assign": campaign.status == Campaign.ACTIVE,
         "can_conclude": _campaign_can_receive_conclusion(campaign),
+        "expedition_stages": expedition_stages,
+        "expedition_progress": expedition_progress,
+        "evidence_count": submitted_count * 3 + campaign.scenarios.count(),
+        "persona": VEILLEUR_PERSONAS.get(request.user.username, VEILLEUR_PERSONAS["demo_grc"]),
     })
 
 
@@ -327,9 +406,17 @@ def questionnaire(request, pk):
         if questions: grouped.append((section, questions))
     added = [q for q in applicable if q.id in added_ids]
     helped_ids = set(assignment.help_requests.values_list("question_id", flat=True))
+    answered_ids = {
+        question_id for question_id, answer in answer_map.items()
+        if any(str(value).strip() for value in answer.value)
+    }
+    treated_count = len((answered_ids | helped_ids) & {q.id for q in applicable})
+    question_count = len(applicable)
+    progress_percent = round(100 * treated_count / question_count) if question_count else 0
     return render(request, "assessments/questionnaire.html", {"assignment": assignment, "categories": categories,
         "selected_ids": set(assignment.selected_categories.values_list("id", flat=True)), "grouped": grouped,
-        "added": added, "answer_map": answer_map, "applicable": applicable, "helped_ids": helped_ids})
+        "added": added, "answer_map": answer_map, "applicable": applicable, "helped_ids": helped_ids,
+        "treated_count": treated_count, "question_count": question_count, "progress_percent": progress_percent})
 
 
 @login_required

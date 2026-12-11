@@ -22,6 +22,7 @@
               {% endif %}
             </div>
           {% elif a.status == 'SUBMITTED' %}<span class="muted">Transmis à l’analyste GRC</span>
+          {% elif a.respondent_id == user.id %}<a href="{% url 'questionnaire' a.pk %}">Ouvrir ma mission</a>
           {% elif not analyst %}<a href="{% url 'questionnaire' a.pk %}">Ouvrir</a>
           {% else %}<span class="muted">Brouillon confidentiel</span>{% endif %}
         </td>

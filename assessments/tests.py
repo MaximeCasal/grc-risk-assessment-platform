@@ -18,7 +18,7 @@ from .it_app_scoring_v4 import (EXPECTED_FAMILIES, EXPECTED_SCALES,
                                 load_it_app_v4_registry, score_it_application_v4)
 from .models import (Answer, Application, Assignment, BOScoreSnapshot, Campaign, Category, Choice,
                      ITApplicationScoreSnapshot, Question, QuestionnaireTemplate,
-                     RiskConclusion, RiskScenario)
+                     RiskConclusion, RiskScenario, UserRole)
 from .services import (applicable_questions, calculate_results, persist_bo_snapshot,
                        persist_it_app_snapshot)
 
@@ -293,9 +293,13 @@ class IsraAcceptanceTests(TestCase):
         call_command("seed_demo", confirm_reset=True, verbosity=0)
 
     def setUp(self):
-        self.bo = User.objects.get(username="demo_bo")
         self.analyst = User.objects.get(username="demo_grc")
-        self.it_app = User.objects.get(username="demo_it_app")
+        self.bo = User.objects.create_user("test_bo", password="test-password-123")
+        UserRole.objects.create(user=self.bo, role=UserRole.BO, job_title="Business Owner de test")
+        self.it_app = User.objects.create_user("test_it_app", password="test-password-123")
+        UserRole.objects.create(
+            user=self.it_app, role=UserRole.IT_APP, job_title="Responsable IT de test"
+        )
         self.other = User.objects.create_user("outsider", password="test-password-123")
         self.application = Application.objects.get(code="APP-001")
         self.campaign = Campaign.objects.create(
@@ -313,7 +317,13 @@ class IsraAcceptanceTests(TestCase):
         self.assertFalse(Assignment.objects.exists())
         self.assertFalse(Answer.objects.exists())
         self.assertEqual(QuestionnaireTemplate.objects.count(), 3)
-        self.assertEqual(User.objects.filter(username__startswith="demo_").count(), 10)
+        self.assertEqual(User.objects.filter(username__startswith="demo_").count(), 3)
+        self.assertTrue(
+            User.objects.get(username="demo_dsi").role_links.filter(role=UserRole.BO).exists()
+        )
+        self.assertTrue(
+            User.objects.get(username="demo_rssi").role_links.filter(role=UserRole.IT_APP).exists()
+        )
 
     def test_seed_refuses_to_reset_without_explicit_confirmation(self):
         before = (Application.objects.count(), Campaign.objects.count(), Answer.objects.count())
@@ -443,7 +453,8 @@ class IsraAcceptanceTests(TestCase):
         call_command("seed_demo", confirm_reset=True, verbosity=0)
         app = Application.objects.get(code="APP-001")
         analyst = User.objects.get(username="demo_grc")
-        bo = User.objects.get(username="demo_bo")
+        bo = User.objects.create_user("assignment_bo", password="test-password-123")
+        UserRole.objects.create(user=bo, role=UserRole.BO, job_title="Business Owner de test")
         template = QuestionnaireTemplate.objects.get(questionnaire_type="BO", source_version="V4")
         self.client.force_login(analyst)
         response = self.client.post(reverse("campaign_create", args=[app.pk]), {"title": "ISRA OrivERP"})
@@ -708,6 +719,9 @@ class IsraAcceptanceTests(TestCase):
         self.assertContains(response, "Critique")
         self.assertContains(response, 'class="risk-bubble none"')
         self.assertNotContains(response, "Brouillon non validé")
+        self.assertContains(response, "Journal des accomplissements")
+        self.assertContains(response, "Maîtrise documentaire")
+        self.assertContains(response, "L’Arbitre")
 
     def test_demo_users_are_not_staff(self):
         self.assertFalse(User.objects.get(username="demo_grc").is_staff)
@@ -723,9 +737,11 @@ class IsraAcceptanceTests(TestCase):
     def test_switch_user_page_lists_demo_profiles_without_password_field(self):
         response = self.client.get(reverse("switch_user"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'name="username"', count=10)
+        self.assertContains(response, 'name="username"', count=3)
         self.assertContains(response, "Julie Bernard")
-        self.assertContains(response, "Élodie Martin")
+        self.assertContains(response, "Claire Moreau")
+        self.assertContains(response, "Thomas Perrin")
+        self.assertNotContains(response, "Élodie Martin")
         self.assertNotContains(response, 'type="password"')
 
     def test_switch_user_logs_in_selected_demo_profile(self):
@@ -739,11 +755,12 @@ class IsraAcceptanceTests(TestCase):
 
     def test_switch_user_replaces_the_current_profile(self):
         self.client.force_login(self.analyst)
+        claire = User.objects.get(username="demo_dsi")
         response = self.client.post(
-            reverse("switch_user"), {"username": self.bo.username}
+            reverse("switch_user"), {"username": claire.username}
         )
         self.assertRedirects(response, reverse("dashboard"))
-        self.assertEqual(int(self.client.session["_auth_user_id"]), self.bo.pk)
+        self.assertEqual(int(self.client.session["_auth_user_id"]), claire.pk)
 
     def test_switch_user_rejects_a_non_demo_account(self):
         response = self.client.post(
@@ -786,8 +803,11 @@ class IsraAcceptanceTests(TestCase):
             self.assertEqual(RiskScenario.objects.count(), scenarios_before)
 
             self.client.logout()
+            claire = User.objects.get(username="demo_dsi")
+            self.assignment.respondent = claire
+            self.assignment.save(update_fields=["respondent"])
             switch = self.client.post(
-                reverse("switch_user"), {"username": "demo_bo"}
+                reverse("switch_user"), {"username": "demo_dsi"}
             )
             self.assertEqual(switch.status_code, 302)
             seen_before = list(self.assignment.seen_question_ids)

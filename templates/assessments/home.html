@@ -1,1 +1,27 @@
-{% extends 'base.html' %}{% block content %}<header class="hero"><nav><a class="brand" href="/"><span>O</span> Orivane Distribution</a><div class="hero-actions">{% if portfolio_url %}<a class="portfolio-link" href="{{ portfolio_url }}">Retour au portfolio</a>{% endif %}<a class="documentation-link" href="{% url 'documentation' %}">Documentation</a><a class="btn light" href="{% url 'switch_user' %}">Switch user</a></div></nav><div><p class="eyebrow">Portfolio cybersécurité GRC</p><h1>Comprendre les risques.<br>Documenter les décisions.</h1><p>Un processus ISRA complet, de la collecte métier à l’appréciation manuelle du risque.</p></div></header><section class="public"><div class="metrics"><div><b>520</b><span>collaborateurs</span></div><div><b>160 M€</b><span>de chiffre d’affaires</span></div><div><b>4</b><span>entrepôts logistiques</span></div><div><b>4 800</b><span>clients professionnels</span></div></div><h2>Un portefeuille au cœur des opérations</h2><p class="lead">Orivane Distribution approvisionne les professionnels de la restauration grâce à une chaîne logistique sous température contrôlée.</p><div class="app-grid">{% for app in applications %}<article><small>{{ app.code }} · {{ app.domain }}</small><h3>{{ app.name }}</h3><p>{{ app.description }}</p></article>{% endfor %}</div></section>{% endblock %}
+{% extends 'base.html' %}{% load static %}
+{% block title %}Orivane ISRA — Analyse de risques applicatifs{% endblock %}
+{% block body_class %}public-home{% endblock %}
+{% block content %}
+<header class="public-header">
+  <a class="product-brand" href="{% url 'home' %}"><span aria-hidden="true">O</span><strong>Orivane <em>ISRA</em></strong></a>
+  <nav><a href="#method">Méthode</a><a href="#portfolio">Applications</a><a href="{% url 'documentation' %}">Documentation</a><a class="btn secondary" href="{% url 'switch_user' %}"><span class="sr-only">Switch user · </span>Accéder à la démonstration</a></nav>
+</header>
+
+<section class="enterprise-hero">
+  <div class="hero-copy"><span class="section-kicker">Analyse de risques applicatifs</span><h1>Comprendre les dépendances.<br>Documenter les décisions.</h1><p>Orivane ISRA centralise la cartographie applicative, les questionnaires métier et techniques, les scénarios de risque et les conclusions de l’analyste.</p><div class="hero-actions"><a class="btn" href="{% url 'switch_user' %}">Accéder à l’espace d’analyse</a><a class="text-link" href="#method">Comprendre la méthode</a></div><div class="hero-proof"><span><b>{{ application_count }}</b> applications suivies</span><span><b>{{ interface_count }}</b> interfaces documentées</span><span><b>{{ campaign_count }}</b> évaluations archivées</span></div></div>
+  <div class="hero-visual"><img src="{% static 'images/orivane-enterprise-hero.webp' %}" alt="Centre fictif de distribution Orivane avec entrepôt et systèmes de supervision"><span>Environnement fictif Orivane Distribution</span></div>
+</section>
+
+<section class="enterprise-section method-section" id="method">
+  <div class="section-heading"><span class="section-kicker">Fonctionnement</span><h2>Un parcours structuré de la cartographie à la décision</h2><p>Chaque étape produit une information vérifiable et réutilisable dans l’analyse.</p></div>
+  <div class="process-grid"><article><span>01</span><h3>Cartographier</h3><p>Identifier les applications, leurs responsables, leurs données et leurs interfaces.</p></article><article><span>02</span><h3>Collecter</h3><p>Recueillir séparément le point de vue métier et l’état des contrôles techniques.</p></article><article><span>03</span><h3>Analyser</h3><p>Décrire les scénarios, impacts, vraisemblances et mesures existantes.</p></article><article><span>04</span><h3>Décider</h3><p>Documenter une appréciation humaine, argumentée et traçable.</p></article></div>
+</section>
+
+<section class="enterprise-section portfolio-preview" id="portfolio">
+  <div class="section-heading"><span class="section-kicker">Portefeuille applicatif</span><h2>Les principaux systèmes d’Orivane Distribution</h2><p>La cartographie détaillée montre les flux entre ces applications et place OrivERP au centre des processus financiers et logistiques.</p></div>
+  <div class="app-preview-grid">{% for app in applications %}<article><span>{{ app.code }}</span><h3>{{ app.name }}</h3><p>{{ app.domain }}</p></article>{% endfor %}</div>
+</section>
+
+<section class="principles"><div><span class="section-kicker">Principes</span><h2>Un outil d’aide à l’analyse, pas un moteur de décision automatique.</h2></div><ul><li>Les scores structurent les observations.</li><li>Les preuves et justifications restent consultables.</li><li>L’analyste conserve la responsabilité de la conclusion.</li></ul></section>
+<footer class="public-footer"><a class="product-brand" href="{% url 'home' %}"><span>O</span><strong>Orivane <em>ISRA</em></strong></a><p>Démonstration fictive d’une démarche ISRA.</p><a href="{% url 'documentation' %}">Documentation</a></footer>
+{% endblock %}

@@ -19,42 +19,6 @@
 },
 {
   "model": "auth.user",
-  "pk": 10,
-  "fields": {
-    "password": "pbkdf2_sha256$1000000$E78kIPMlOXewDSm6O8e90Q$47d+5WU6ZHWoZK3BjgegiKZ3oOz+MnxE2irljHjbC5I=",
-    "last_login": "2026-10-28T12:06:56.007Z",
-    "is_superuser": false,
-    "username": "demo_bo",
-    "first_name": "Élodie",
-    "last_name": "Martin",
-    "email": "demo_bo@orivane.example",
-    "is_staff": false,
-    "is_active": true,
-    "date_joined": "2026-10-15T16:46:56.978Z",
-    "groups": [],
-    "user_permissions": []
-  }
-},
-{
-  "model": "auth.user",
-  "pk": 11,
-  "fields": {
-    "password": "pbkdf2_sha256$1000000$4VX1lpWTXj0AUJvp7CTzq9$a7kVoeeE499MEVo9lAeTMwR0RGMzPk6zoZKjr/STdbc=",
-    "last_login": "2026-10-27T16:00:06.316Z",
-    "is_superuser": false,
-    "username": "demo_it_app",
-    "first_name": "Nicolas",
-    "last_name": "Garnier",
-    "email": "demo_it_app@orivane.example",
-    "is_staff": false,
-    "is_active": true,
-    "date_joined": "2026-10-15T16:46:57.210Z",
-    "groups": [],
-    "user_permissions": []
-  }
-},
-{
-  "model": "auth.user",
   "pk": 13,
   "fields": {
     "password": "pbkdf2_sha256$1000000$bBtKhqPCKIcmDbYGDuoxac$CW15nIFvlBxUtdtBUx91qgUkUszXQtX/0t2wZfvdTSA=",
@@ -90,120 +54,12 @@
   }
 },
 {
-  "model": "auth.user",
-  "pk": 15,
-  "fields": {
-    "password": "pbkdf2_sha256$1000000$U1nmLsT0FcwHTWCCXsv4Dy$3NI69ifP0ZoKVeWImXN6cJ/VP5R8El7bcxWqI5chrbE=",
-    "last_login": null,
-    "is_superuser": false,
-    "username": "demo_infra",
-    "first_name": "Sophie",
-    "last_name": "Lambert",
-    "email": "demo_infra@orivane.example",
-    "is_staff": false,
-    "is_active": true,
-    "date_joined": "2026-10-22T14:39:33.927Z",
-    "groups": [],
-    "user_permissions": []
-  }
-},
-{
-  "model": "auth.user",
-  "pk": 16,
-  "fields": {
-    "password": "pbkdf2_sha256$1000000$coAgKamXFKFCIay7zAcXop$TnME9V6JLvrhpybqf5YtGEwo+OiYVRky6VN4ZaGWSl4=",
-    "last_login": "2026-10-22T14:44:22.927Z",
-    "is_superuser": false,
-    "username": "demo_ops",
-    "first_name": "Karim",
-    "last_name": "Benali",
-    "email": "demo_ops@orivane.example",
-    "is_staff": false,
-    "is_active": true,
-    "date_joined": "2026-10-22T14:39:34.323Z",
-    "groups": [],
-    "user_permissions": []
-  }
-},
-{
-  "model": "auth.user",
-  "pk": 17,
-  "fields": {
-    "password": "pbkdf2_sha256$1000000$u4mOJfN6SjZUW0aRnUrxjr$I2bYNK/G0eKRrb3RckgLfgi5IdfoYcbbJGryq52GmMY=",
-    "last_login": null,
-    "is_superuser": false,
-    "username": "demo_commercial",
-    "first_name": "Antoine",
-    "last_name": "Lefèvre",
-    "email": "demo_commercial@orivane.example",
-    "is_staff": false,
-    "is_active": true,
-    "date_joined": "2026-10-22T14:39:34.522Z",
-    "groups": [],
-    "user_permissions": []
-  }
-},
-{
-  "model": "auth.user",
-  "pk": 18,
-  "fields": {
-    "password": "pbkdf2_sha256$1000000$srUAJoGFZhcUx8fOhryLlY$jm1/Ip4SNmO04jQoGhw6ZdUEz0Ncej5z362d7e/eho8=",
-    "last_login": null,
-    "is_superuser": false,
-    "username": "demo_rh",
-    "first_name": "Camille",
-    "last_name": "Dubois",
-    "email": "demo_rh@orivane.example",
-    "is_staff": false,
-    "is_active": true,
-    "date_joined": "2026-10-22T14:39:34.718Z",
-    "groups": [],
-    "user_permissions": []
-  }
-},
-{
-  "model": "auth.user",
-  "pk": 19,
-  "fields": {
-    "password": "pbkdf2_sha256$1000000$aBO4I4Uo7DMgpfnH0rYMaY$MqlZebD0fZojwtH2omi52P2fc8VvkPMwqPXNVsgB1mU=",
-    "last_login": null,
-    "is_superuser": false,
-    "username": "demo_qualite",
-    "first_name": "Marc",
-    "last_name": "Delmas",
-    "email": "demo_qualite@orivane.example",
-    "is_staff": false,
-    "is_active": true,
-    "date_joined": "2026-10-22T14:39:34.913Z",
-    "groups": [],
-    "user_permissions": []
-  }
-},
-{
   "model": "assessments.userrole",
   "pk": 9,
   "fields": {
     "user": 9,
     "role": "ANALYST",
     "job_title": "Analyste sécurité et conformité"
-  }
-},
-{
-  "model": "assessments.userrole",
-  "pk": 10,
-  "fields": {
-    "user": 10,
-    "role": "BO",
-    "job_title": "Directrice financière"
-  }
-},
-{
-  "model": "assessments.userrole",
-  "pk": 11,
-  "fields": {
-    "user": 11,
-    "role": "IT_APP",
-    "job_title": "Responsable applications métier"
   }
 },
 {
@@ -222,51 +78,6 @@
     "user": 14,
     "role": "ANALYST",
     "job_title": "RSSI"
-  }
-},
-{
-  "model": "assessments.userrole",
-  "pk": 14,
-  "fields": {
-    "user": 15,
-    "role": "IT_APP",
-    "job_title": "Responsable infrastructure"
-  }
-},
-{
-  "model": "assessments.userrole",
-  "pk": 15,
-  "fields": {
-    "user": 16,
-    "role": "BO",
-    "job_title": "Directeur des opérations"
-  }
-},
-{
-  "model": "assessments.userrole",
-  "pk": 16,
-  "fields": {
-    "user": 17,
-    "role": "BO",
-    "job_title": "Directeur commercial"
-  }
-},
-{
-  "model": "assessments.userrole",
-  "pk": 17,
-  "fields": {
-    "user": 18,
-    "role": "BO",
-    "job_title": "Responsable RH"
-  }
-},
-{
-  "model": "assessments.userrole",
-  "pk": 18,
-  "fields": {
-    "user": 19,
-    "role": "BO",
-    "job_title": "Responsable qualité et traçabilité"
   }
 },
 {
@@ -22962,7 +22773,7 @@
   "fields": {
     "campaign": 9,
     "template": 28,
-    "respondent": 16,
+    "respondent": 13,
     "status": "SUBMITTED",
     "seen_question_ids": [
       1281,
@@ -23072,7 +22883,7 @@
   "fields": {
     "campaign": 9,
     "template": 29,
-    "respondent": 11,
+    "respondent": 14,
     "status": "SUBMITTED",
     "seen_question_ids": [
       1337,
@@ -23183,7 +22994,7 @@
   "fields": {
     "campaign": 10,
     "template": 28,
-    "respondent": 10,
+    "respondent": 13,
     "status": "SUBMITTED",
     "seen_question_ids": [
       1251,
@@ -23288,7 +23099,7 @@
   "fields": {
     "campaign": 11,
     "template": 28,
-    "respondent": 17,
+    "respondent": 13,
     "status": "SUBMITTED",
     "seen_question_ids": [
       1251,
@@ -23383,7 +23194,7 @@
   "fields": {
     "campaign": 11,
     "template": 29,
-    "respondent": 11,
+    "respondent": 14,
     "status": "SUBMITTED",
     "seen_question_ids": [
       1337,
@@ -23476,7 +23287,7 @@
   "fields": {
     "campaign": 12,
     "template": 28,
-    "respondent": 19,
+    "respondent": 13,
     "status": "SUBMITTED",
     "seen_question_ids": [
       1251,
@@ -23573,7 +23384,7 @@
   "fields": {
     "campaign": 12,
     "template": 29,
-    "respondent": 15,
+    "respondent": 14,
     "status": "SUBMITTED",
     "seen_question_ids": [
       1337,
@@ -23759,7 +23570,7 @@
   "fields": {
     "campaign": 13,
     "template": 29,
-    "respondent": 15,
+    "respondent": 14,
     "status": "SUBMITTED",
     "seen_question_ids": [
       1337,
@@ -23948,7 +23759,7 @@
   "fields": {
     "campaign": 14,
     "template": 29,
-    "respondent": 11,
+    "respondent": 14,
     "status": "SUBMITTED",
     "seen_question_ids": [
       1337,
@@ -24049,7 +23860,7 @@
   "fields": {
     "campaign": 15,
     "template": 28,
-    "respondent": 17,
+    "respondent": 13,
     "status": "SUBMITTED",
     "seen_question_ids": [
       1251,
@@ -24144,7 +23955,7 @@
   "fields": {
     "campaign": 15,
     "template": 29,
-    "respondent": 11,
+    "respondent": 14,
     "status": "SUBMITTED",
     "seen_question_ids": [
       1337,
@@ -24245,7 +24056,7 @@
   "fields": {
     "campaign": 16,
     "template": 28,
-    "respondent": 10,
+    "respondent": 13,
     "status": "SUBMITTED",
     "seen_question_ids": [
       1251,
@@ -24339,7 +24150,7 @@
   "fields": {
     "campaign": 16,
     "template": 29,
-    "respondent": 11,
+    "respondent": 14,
     "status": "SUBMITTED",
     "seen_question_ids": [
       1337,
@@ -24432,7 +24243,7 @@
   "fields": {
     "campaign": 10,
     "template": 29,
-    "respondent": 11,
+    "respondent": 14,
     "status": "SUBMITTED",
     "seen_question_ids": [
       1337,
@@ -24528,7 +24339,7 @@
   "fields": {
     "campaign": 17,
     "template": 28,
-    "respondent": 18,
+    "respondent": 13,
     "status": "SUBMITTED",
     "seen_question_ids": [
       1251,
@@ -24636,7 +24447,7 @@
   "fields": {
     "campaign": 17,
     "template": 29,
-    "respondent": 11,
+    "respondent": 14,
     "status": "SUBMITTED",
     "seen_question_ids": [
       1337,
@@ -24729,7 +24540,7 @@
   "fields": {
     "campaign": 18,
     "template": 28,
-    "respondent": 16,
+    "respondent": 13,
     "status": "SUBMITTED",
     "seen_question_ids": [
       1251,
@@ -24822,7 +24633,7 @@
   "fields": {
     "campaign": 18,
     "template": 29,
-    "respondent": 11,
+    "respondent": 14,
     "status": "SUBMITTED",
     "seen_question_ids": [
       1337,
@@ -66893,6 +66704,24 @@
     "author": 9,
     "created_at": "2026-11-08T19:30:21.436Z",
     "is_validated": true
+  }
+},
+{
+  "model": "assessments.userrole",
+  "pk": 14,
+  "fields": {
+    "user": 13,
+    "role": "BO",
+    "job_title": "DSI"
+  }
+},
+{
+  "model": "assessments.userrole",
+  "pk": 15,
+  "fields": {
+    "user": 14,
+    "role": "IT_APP",
+    "job_title": "RSSI"
   }
 }
 ]

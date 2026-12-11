@@ -6,6 +6,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from assessments.models import Application, Category, QuestionnaireTemplate
+from assessments.interface_data import install_application_interfaces
 
 
 FIXTURE_PATH = Path(__file__).resolve().parents[2] / "data" / "demo_fixture.json"
@@ -39,4 +40,5 @@ class Command(BaseCommand):
         QuestionnaireTemplate.objects.all().delete()
         Category.objects.all().delete()
         call_command("loaddata", str(FIXTURE_PATH), verbosity=0)
+        install_application_interfaces()
         self.stdout.write(self.style.SUCCESS("Démonstration Orivane chargée."))

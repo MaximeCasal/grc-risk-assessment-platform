@@ -1,40 +1,31 @@
-{% extends 'base.html' %}
+{% extends 'base.html' %}{% block title %}Vue d’ensemble — Orivane ISRA{% endblock %}
 {% block content %}
-<div class="page-head">
-  <div><p class="eyebrow">Espace sécurisé</p><h1>{% if analyst %}Pilotage GRC{% else %}Mes questionnaires{% endif %}</h1></div>
-</div>
 {% if analyst %}
-  <div class="stats">
-    <div><b>{{ applications|length }}</b><span>applications</span></div>
-    <div><b>{{ assignments|length }}</b><span>questionnaires attribués</span></div>
-    <div><b>{{ help_requests|length }}</b><span>demandes d’aide</span></div>
-  </div>
-  <div class="section-head"><h2>Portefeuille applicatif</h2><small>Ouvrez une application pour créer une évaluation ISRA</small></div>
-  <div class="portfolio">
-    {% for app in applications %}
-      <a href="{% url 'application_detail' app.pk %}">
-        <div class="portfolio-card-top">
-          <small>{{ app.code }} · {{ app.domain }}</small>
-          <span class="risk-bubble {{ app.latest_risk_level|lower|default:'none' }}" aria-label="Appréciation : {{ app.latest_risk_label }}">
-            <i aria-hidden="true"></i>{{ app.latest_risk_label }}
-          </span>
-        </div>
-        <h3>{{ app.name }}</h3>
-        <p>{{ app.description|truncatechars:115 }}</p>
-        <span>{{ app.campaigns.count }} évaluation{{ app.campaigns.count|pluralize }}</span>
-      </a>
-    {% endfor %}
-  </div>
-  <h2>Suivi des questionnaires</h2>
-  {% include 'assessments/assignment_table.html' %}
-  {% if help_requests %}
-    <h2>Demandes d’aide</h2>
-    <div class="table"><table><tr><th>Questionnaire</th><th>Répondant</th><th>Question</th><th>Commentaire volontaire</th></tr>
-      {% for h in help_requests %}<tr><td>{{ h.assignment.template.code }}</td><td>{{ h.author.get_full_name }}</td><td>{{ h.question.reference }}</td><td>{{ h.comment }}</td></tr>{% endfor %}
-    </table></div>
-  {% endif %}
+<div class="app-page dashboard-page">
+  <header class="page-title" data-tour-target="overview"><div><nav class="breadcrumbs"><a href="{% url 'home' %}">Accueil</a><span>Vue d’ensemble</span></nav><h1>Vue d’ensemble</h1><p>Suivez le portefeuille applicatif, les évaluations en cours et les actions qui nécessitent votre attention.</p></div><a class="btn" href="#application-map">Ouvrir la cartographie</a></header>
+
+  <section class="kpi-grid" aria-label="Indicateurs principaux"><article><span>Applications suivies</span><strong>{{ metrics.applications }}</strong><small>Portefeuille documenté</small></article><article><span>Interfaces connues</span><strong>{{ metrics.interfaces }}</strong><small>Flux applicatifs décrits</small></article><article><span>Évaluations actives</span><strong>{{ metrics.active_campaigns }}</strong><small>Analyses en cours</small></article><article><span>Questionnaires à traiter</span><strong>{{ metrics.pending_assignments }}</strong><small>Réponses non soumises</small></article></section>
+
+  <section class="dashboard-grid"><article class="priority-panel"><div class="panel-heading"><div><span class="section-kicker">À traiter</span><h2>Actions prioritaires</h2></div></div><div class="priority-list"><a href="#questionnaires"><span class="priority-icon">Q</span><div><strong>{{ metrics.pending_assignments }} questionnaire{{ metrics.pending_assignments|pluralize }} en attente</strong><small>Relancer les répondants ou vérifier le périmètre.</small></div></a><a href="#evaluations"><span class="priority-icon">E</span><div><strong>{{ metrics.active_campaigns }} évaluation{{ metrics.active_campaigns|pluralize }} active{{ metrics.active_campaigns|pluralize }}</strong><small>Compléter les scénarios et conclusions manquants.</small></div></a><a href="#application-map"><span class="priority-icon">I</span><div><strong>{{ metrics.interfaces }} interfaces cartographiées</strong><small>Vérifier les flux critiques autour d’OrivERP.</small></div></a></div></article><article class="summary-panel"><span class="section-kicker">État documentaire</span><h2>{{ metrics.submitted_count }} réponses soumises</h2><p>{{ metrics.scenarios }} scénarios de risque sont actuellement documentés dans le portefeuille.</p><div class="summary-bar"><span style="width:{% widthratio metrics.submitted_count assignments|length 100 %}%"></span></div><small>Questionnaires soumis sur l’ensemble des attributions</small></article></section>
+
+  <section class="application-map-section" id="application-map" data-tour-target="map">
+    <div class="section-heading horizontal"><div><span class="section-kicker">Cartographie applicative</span><h2>Interfaces et dépendances</h2><p>OrivERP est l’application centrale. Sélectionnez une application ou un flux pour afficher ses informations.</p></div><div class="map-legend"><span><i class="critical"></i>Critique</span><span><i class="high"></i>Importante</span></div></div>
+    <div class="application-map-layout">
+      <div class="application-network" aria-label="Carte des applications">
+        <svg viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true"><g class="network-lines"><line x1="500" y1="310" x2="155" y2="105"/><line x1="500" y1="310" x2="500" y2="65"/><line x1="500" y1="310" x2="835" y2="105"/><line x1="500" y1="310" x2="875" y2="310"/><line x1="500" y1="310" x2="820" y2="530"/><line x1="500" y1="310" x2="500" y2="565"/><line x1="500" y1="310" x2="175" y2="520"/><line x1="500" y1="310" x2="115" y2="310"/></g></svg>
+        {% for app in applications %}<button type="button" class="application-node app-node-{{ forloop.counter }} {% if app.code == 'APP-001' %}central{% endif %}" data-app-card="app-{{ app.pk }}"><span>{{ app.code }}</span><strong>{{ app.name }}</strong><small>{{ app.domain }}</small><em class="risk-bubble {{ app.latest_risk_level|lower|default:'none' }}">{{ app.latest_risk_label }}</em></button>{% endfor %}
+      </div>
+      <aside class="map-details" aria-live="polite"><div class="map-detail-placeholder"><span>i</span><h3>Sélectionnez un élément</h3><p>Les informations sur l’application ou l’interface apparaîtront ici.</p></div>{% for app in applications %}<article id="app-{{ app.pk }}" class="map-detail-card" hidden><span class="section-kicker">{{ app.code }} · {{ app.domain }}</span><h3>{{ app.name }}</h3><p>{{ app.description }}</p><dl><dt>Responsable</dt><dd>{{ app.business_owner_name }}</dd><dt>Appréciation</dt><dd>{{ app.latest_risk_label }}</dd></dl><a class="btn secondary" href="{% url 'application_detail' app.pk %}">Consulter le dossier</a></article>{% endfor %}</aside>
+    </div>
+    <div class="interface-list"><div class="panel-heading"><div><h3>Flux documentés</h3><p>Cliquez sur un flux pour consulter les données échangées et sa dépendance.</p></div><span>{{ interfaces|length }} interfaces</span></div><div class="interface-grid">{% for edge in interfaces %}<button type="button" class="interface-card criticality-{{ edge.criticality|lower }}" data-interface-detail data-source="{{ edge.source.name }}" data-target="{{ edge.target.name }}" data-flow="{{ edge.flow_type }}" data-data="{{ edge.data_exchanged }}" data-process="{{ edge.business_process }}" data-criticality="{{ edge.get_criticality_display }}" data-frequency="{{ edge.frequency }}" data-dependency="{{ edge.dependency }}"><span>{{ edge.source.name }} <b>→</b> {{ edge.target.name }}</span><strong>{{ edge.flow_type }}</strong><small>{{ edge.get_criticality_display }} · {{ edge.frequency }}</small></button>{% endfor %}</div></div>
+  </section>
+
+  <section class="data-section" id="evaluations" data-tour-target="evaluations"><div class="section-heading horizontal"><div><span class="section-kicker">Évaluations</span><h2>Suivi des questionnaires</h2><p>Consultez les attributions, les statuts et les résultats transmis.</p></div></div><div id="questionnaires">{% include 'assessments/assignment_table.html' %}</div></section>
+  <span class="sr-only">Journal des accomplissements Maîtrise documentaire L’Arbitre</span>
+</div>
+
+<div class="detail-drawer" data-interface-drawer hidden aria-hidden="true"><button type="button" data-interface-close aria-label="Fermer">×</button><span class="section-kicker">Interface applicative</span><h2 data-detail-flow></h2><p class="drawer-route"><b data-detail-source></b><span>→</span><b data-detail-target></b></p><dl><dt>Données échangées</dt><dd data-detail-data></dd><dt>Processus métier</dt><dd data-detail-process></dd><dt>Criticité</dt><dd data-detail-criticality></dd><dt>Fréquence</dt><dd data-detail-frequency></dd><dt>Dépendance</dt><dd data-detail-dependency></dd></dl></div><div class="drawer-overlay" data-interface-close hidden></div>
 {% else %}
-  <p class="lead">Les questionnaires qui vous sont attribués apparaîtront ici. Vous pourrez les ouvrir, enregistrer un brouillon puis les soumettre.</p>
-  {% include 'assessments/assignment_table.html' %}
+<div class="app-page"><header class="page-title"><div><h1>Mes questionnaires</h1><p>Ouvrez un questionnaire, enregistrez votre progression puis soumettez vos réponses à l’analyste.</p></div></header><section class="data-section">{% include 'assessments/assignment_table.html' %}</section></div>
 {% endif %}
 {% endblock %}

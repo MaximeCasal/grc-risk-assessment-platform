@@ -9,6 +9,7 @@ from assessments.models import (
 )
 from assessments.questionnaire_import import load_questionnaires
 from assessments.reference_data import APPLICATIONS
+from assessments.interface_data import install_application_interfaces
 
 
 class Command(BaseCommand):
@@ -34,23 +35,16 @@ class Command(BaseCommand):
             model.objects.all().delete()
 
         accounts = [
-            ("demo_dsi", "Claire", "Moreau", "DSI", UserRole.ANALYST),
-            ("demo_rssi", "Thomas", "Perrin", "RSSI", UserRole.ANALYST),
-            ("demo_grc", "Julie", "Bernard", "Analyste sécurité et conformité", UserRole.ANALYST),
-            ("demo_it_app", "Nicolas", "Garnier", "Responsable applications métier", UserRole.IT_APP),
-            ("demo_infra", "Sophie", "Lambert", "Responsable infrastructure", UserRole.IT_APP),
-            ("demo_bo", "Élodie", "Martin", "Directrice financière", UserRole.BO),
-            ("demo_ops", "Karim", "Benali", "Directeur des opérations", UserRole.BO),
-            ("demo_commercial", "Antoine", "Lefèvre", "Directeur commercial", UserRole.BO),
-            ("demo_rh", "Camille", "Dubois", "Responsable RH", UserRole.BO),
-            ("demo_qualite", "Marc", "Delmas", "Responsable qualité et traçabilité", UserRole.BO),
+            ("demo_dsi", "Claire", "Moreau", "DSI", (UserRole.ANALYST, UserRole.BO)),
+            ("demo_rssi", "Thomas", "Perrin", "RSSI", (UserRole.ANALYST, UserRole.IT_APP)),
+            ("demo_grc", "Julie", "Bernard", "Analyste sécurité et conformité", (UserRole.ANALYST,)),
         ]
         account_usernames = {account[0] for account in accounts}
         User.objects.filter(username__startswith="demo_").exclude(
             username__in=account_usernames
         ).delete()
 
-        for username, first, last, job_title, role in accounts:
+        for username, first, last, job_title, roles in accounts:
             email = f"{username}@orivane.example"
             user, _created = User.objects.update_or_create(
                 username=username,
@@ -58,10 +52,11 @@ class Command(BaseCommand):
             )
             user.set_password("OrivaneDemo!2026")
             user.save(update_fields=["password"])
-            UserRole.objects.filter(user=user).exclude(role=role).delete()
-            UserRole.objects.update_or_create(
-                user=user, role=role, defaults={"job_title": job_title}
-            )
+            UserRole.objects.filter(user=user).exclude(role__in=roles).delete()
+            for role in roles:
+                UserRole.objects.update_or_create(
+                    user=user, role=role, defaults={"job_title": job_title}
+                )
 
         for row in APPLICATIONS:
             Application.objects.create(
@@ -70,6 +65,7 @@ class Command(BaseCommand):
             )
 
         counts = load_questionnaires()
+        install_application_interfaces()
         self.stdout.write(self.style.SUCCESS(
             "Référentiel initialisé sans campagne, attribution, réponse ni historique. "
             f"Questionnaires importés : BO V4 {counts[QuestionnaireTemplate.BO]}, "

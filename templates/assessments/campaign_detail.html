@@ -1,69 +1,10 @@
-{% extends 'base.html' %}
-{% block content %}
-<a class="back" href="{% url 'application_detail' campaign.application.pk %}">← {{ campaign.application.name }}</a>
-
-<div class="page-head">
-  <div>
-    <p class="eyebrow">Évaluation ISRA · {{ campaign.get_status_display }}</p>
-    <h1>{{ campaign.title }}</h1>
-  </div>
-  <div class="button-row">
-    {% if can_assign %}
-    <a class="btn" href="{% url 'campaign_assign' campaign.pk %}">+ Attribuer un questionnaire</a>
-    {% endif %}
-    {% if can_modify_campaign %}
-    <a class="btn secondary" href="{% url 'campaign_edit' campaign.pk %}">Modifier l’évaluation</a>
-    {% endif %}
-    {% if can_conclude %}
-    <a class="btn secondary" href="{% url 'conclusion_create' campaign.pk %}">{% if campaign.status == 'CLOSED' %}Réviser l’appréciation{% else %}Nouvelle appréciation{% endif %}</a>
-    {% endif %}
-  </div>
-</div>
-
-<div class="section-head">
-  <h2>Questionnaires attribués</h2>
-  {% if can_assign %}
-  <a href="{% url 'campaign_assign' campaign.pk %}">+ Nouvelle attribution</a>
-  {% endif %}
-</div>
-{% with analyst=True %}
-  {% include 'assessments/assignment_table.html' %}
-{% endwith %}
-
-<div class="section-head"><h2>Scénarios de risque</h2>{% if can_modify_campaign %}<a href="{% url 'scenario_create' campaign.pk %}">+ Ajouter un scénario</a>{% endif %}</div>
-<div class="scenario-grid">
-  {% for s in campaign.scenarios.all %}
-    <article class="scenario-card">
-      <small>{{ s.reference }}</small>
-      <h3>{{ s.title }}</h3>
-      <p>{{ s.description|default:'Brouillon sans description'|linebreaksbr }}</p>
-      <dl>
-        <dt>Impact</dt><dd>{{ s.impact|default:'Non renseigné' }}</dd>
-        <dt>Vraisemblance</dt><dd>{{ s.likelihood|default:'Non renseignée' }}</dd>
-        <dt>Risque inhérent</dt><dd>{{ s.inherent_risk|default:'Non renseigné' }}</dd>
-        <dt>Risque résiduel</dt><dd>{{ s.residual_risk|default:'Non renseigné' }}</dd>
-      </dl>
-      <details class="scenario-details">
-        <summary>Consulter l’analyse complète</summary>
-        <div>
-          <h4>Événement redouté</h4><p>{{ s.feared_event|default:'Non renseigné'|linebreaksbr }}</p>
-          <h4>Faiblesses</h4><p>{{ s.weaknesses|default:'Non renseignées'|linebreaksbr }}</p>
-          <h4>Mesures existantes</h4><p>{{ s.existing_measures|default:'Non renseignées'|linebreaksbr }}</p>
-          <h4>Justification</h4><p>{{ s.justification|default:'Non renseignée'|linebreaksbr }}</p>
-          <h4>Traitement</h4><p>{{ s.treatment|default:'Non renseigné'|linebreaksbr }}</p>
-          <h4>Références</h4><p>{{ s.references|default:'Non renseignées'|linebreaksbr }}</p>
-        </div>
-      </details>
-      {% if can_modify_campaign %}
-      <div class="scenario-actions">
-        <a href="{% url 'scenario_edit' s.pk %}">Modifier</a>
-        <form class="inline" method="post" action="{% url 'scenario_delete' s.pk %}">{% csrf_token %}<button class="link danger">Supprimer</button></form>
-      </div>
-      {% endif %}
-    </article>
-  {% empty %}<p>Aucun scénario documenté.</p>{% endfor %}
-</div>
-
-<h2>Historique des appréciations</h2>
-<div class="timeline">{% for c in campaign.conclusions.all %}<div><span class="dot {{ c.level|lower }}"></span><b>{{ c.get_level_display }}</b><small>{{ c.created_at|date:'d/m/Y H:i' }} · {{ c.author.get_full_name }}</small><p>{{ c.justification }}</p></div>{% empty %}<p>Non évalué.</p>{% endfor %}</div>
-{% endblock %}
+{% extends 'base.html' %}{% block title %}{{ campaign.title }} — Orivane ISRA{% endblock %}
+{% block content %}<div class="app-page evaluation-page">
+  <nav class="breadcrumbs"><a href="{% url 'dashboard' %}">Vue d’ensemble</a><a href="{% url 'application_detail' campaign.application.pk %}">{{ campaign.application.name }}</a><span>{{ campaign.title }}</span></nav>
+  <header class="page-title evaluation-title"><div><span class="section-kicker">Évaluation ISRA · {{ campaign.application.code }}</span><h1>{{ campaign.title }}</h1><p>Suivez le périmètre, les participants, les réponses, les scénarios et la conclusion de l’analyse.</p></div><div class="button-row">{% if can_assign %}<a class="btn" href="{% url 'campaign_assign' campaign.pk %}">Attribuer un questionnaire</a>{% endif %}{% if can_modify_campaign %}<a class="btn secondary" href="{% url 'campaign_edit' campaign.pk %}">Modifier</a>{% endif %}</div></header>
+  <section class="workflow-progress"><div class="workflow-progress-head"><span>Progression de l’évaluation</span><strong>{{ expedition_progress }}%</strong></div><div class="workflow-bar"><i style="width:{{ expedition_progress }}%"></i></div><ol>{% for stage in expedition_stages %}<li class="{{ stage.state }}"><span>{% if stage.complete %}✓{% else %}{{ forloop.counter }}{% endif %}</span><div><strong>{{ stage.label }}</strong><small>{{ stage.detail }}</small></div></li>{% endfor %}</ol></section>
+  <nav class="content-tabs"><a href="#questionnaires">Questionnaires</a><a href="#scenarios">Scénarios</a><a href="#conclusion">Conclusion</a></nav>
+  <section class="data-section" id="questionnaires"><div class="section-heading horizontal"><div><span class="section-kicker">Collecte</span><h2>Questionnaires attribués</h2><p>Les réponses métier et techniques sont présentées séparément.</p></div>{% if can_assign %}<a class="btn secondary" href="{% url 'campaign_assign' campaign.pk %}">Nouvelle attribution</a>{% endif %}</div>{% with analyst=True %}{% include 'assessments/assignment_table.html' %}{% endwith %}</section>
+  <section class="data-section" id="scenarios"><div class="section-heading horizontal"><div><span class="section-kicker">Analyse</span><h2>Scénarios de risque</h2><p>Événements redoutés, faiblesses, mesures existantes et traitement.</p></div>{% if can_modify_campaign %}<a class="btn secondary" href="{% url 'scenario_create' campaign.pk %}">Ajouter un scénario</a>{% endif %}</div><div class="scenario-list">{% for s in campaign.scenarios.all %}<article><header><div><small>{{ s.reference }}</small><h3>{{ s.title }}</h3></div><span class="risk-tag">Résiduel : {{ s.residual_risk|default:'Non renseigné' }}</span></header><p>{{ s.description|default:'Description non renseignée' }}</p><dl><div><dt>Impact</dt><dd>{{ s.impact|default:'Non renseigné' }}</dd></div><div><dt>Vraisemblance</dt><dd>{{ s.likelihood|default:'Non renseignée' }}</dd></div><div><dt>Risque inhérent</dt><dd>{{ s.inherent_risk|default:'Non renseigné' }}</dd></div></dl><details><summary>Voir l’analyse complète</summary><div class="scenario-detail-grid"><div><strong>Événement redouté</strong><p>{{ s.feared_event|default:'Non renseigné' }}</p></div><div><strong>Faiblesses</strong><p>{{ s.weaknesses|default:'Non renseignées' }}</p></div><div><strong>Mesures existantes</strong><p>{{ s.existing_measures|default:'Non renseignées' }}</p></div><div><strong>Traitement</strong><p>{{ s.treatment|default:'Non renseigné' }}</p></div></div></details>{% if can_modify_campaign %}<footer><a href="{% url 'scenario_edit' s.pk %}">Modifier</a><form method="post" action="{% url 'scenario_delete' s.pk %}">{% csrf_token %}<button class="link danger">Supprimer</button></form></footer>{% endif %}</article>{% empty %}<p class="empty-state">Aucun scénario documenté.</p>{% endfor %}</div></section>
+  <section class="data-section" id="conclusion"><div class="section-heading horizontal"><div><span class="section-kicker">Décision</span><h2>Conclusions de l’analyste</h2><p>Chaque appréciation reste argumentée et traçable.</p></div>{% if can_conclude %}<a class="btn" href="{% url 'conclusion_create' campaign.pk %}">{% if campaign.status == 'CLOSED' %}Réviser l’appréciation{% else %}Ajouter une conclusion{% endif %}</a>{% endif %}</div><div class="conclusion-list">{% for c in campaign.conclusions.all %}<article><span class="risk-level {{ c.level|lower }}">{{ c.get_level_display }}</span><div><small>{{ c.created_at|date:'d/m/Y H:i' }} · {{ c.author.get_full_name }}</small><p>{{ c.justification }}</p></div></article>{% empty %}<p class="empty-state">Aucune conclusion validée.</p>{% endfor %}</div></section>
+</div>{% endblock %}

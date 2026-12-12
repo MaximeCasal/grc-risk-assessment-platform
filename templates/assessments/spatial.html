@@ -1,1 +1,63 @@
-{% load static %}<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Orivane — Maxime Casal | Étude ISRA</title><link rel="stylesheet" href="{% static 'spatial/style.css' %}"></head><body><header id="atlasHeader"><button id="homeBrand"><span class="brandMark">O</span><span>Orivane <small>Projet personnel GRC</small></span></button><nav id="chapterNav" aria-label="Grandes parties"><button data-go="0">Origine</button><button data-go="3">Entreprise</button><button data-go="6">Méthodologie</button><button data-go="12">Application</button><button data-go="15">Bilan</button></nav><a class="docLink" id="documentationLink" href="{% url 'documentation' %}">Documentation</a><button id="mapToggle" aria-expanded="false">Carte</button></header><footer id="atlasFooter"><button id="prevStep">← Précédent</button><div class="progressBlock"><div id="positionLabel"></div><div class="progressLine"><i id="progressFill"></i></div><small>Molette ou commandes pour avancer</small></div><button id="nextStep" class="primary">Suivant →</button></footer><main aria-label="Parcours spatial" id="viewport"><div aria-hidden="true" id="depth"></div><div id="world"></div></main><button aria-expanded="false" aria-label="Ouvrir le menu" class="hud" id="menuButton">☰</button><button class="hud" hidden="" id="back">← Reprendre le parcours</button><div class="hud" id="identity"><b>MAXIME CASAL</b><br/>Projet personnel · GRC</div><aside aria-label="Mini-carte" class="hud" id="map" hidden></aside><div class="hud" id="hint">Molette / flèches pour avancer · + pour explorer</div><nav aria-label="Navigation" hidden="" id="nav"><button id="closeMenu">× Fermer</button><h2>Parcours</h2><div id="navItems"></div><a href="{% url 'documentation' %}">Documentation</a><a href="https://maximecasalportfolio.vercel.app/">Portfolio personnel</a></nav>{{ spatial_data|json_script:"orivane-data" }}<script src="{% static 'spatial/main.js' %}"></script></body></html>
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Portfolio GRC de Maxime Casal : conception et mise en pratique d'une démarche complète d'Information Security Risk Assessment.">
+  <title>Orivane — Maxime Casal | Étude de cas ISRA</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230b5b48'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='22' fill='white'%3EO%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{% static 'spatial/style.css' %}">
+</head>
+<body>
+  <a class="skip-link" href="#viewport">Accéder au contenu</a>
+  <header id="atlasHeader">
+    <button id="homeBrand" type="button" aria-label="Revenir au début du parcours">
+      <span class="brandMark" aria-hidden="true">O</span>
+      <span>Orivane <small>Projet personnel GRC</small></span>
+    </button>
+    <nav id="chapterNav" aria-label="Grandes parties du parcours">
+      <button type="button" data-go="1">Projet</button>
+      <button type="button" data-go="3">Conception</button>
+      <button type="button" data-go="5">StockFlow</button>
+      <button type="button" data-go="9">Parc</button>
+      <button type="button" data-go="10">Limites</button>
+    </nav>
+    <a class="docLink" id="campaignLink" href="{% url 'public_explore' %}">Campagnes</a>
+    <a class="docLink" id="documentationLink" href="{% url 'documentation' %}">Documents</a>
+    <button id="mapToggle" type="button" aria-expanded="false" aria-controls="map">Carte</button>
+  </header>
+
+  <main aria-label="Parcours spatial du projet Orivane" id="viewport" tabindex="-1">
+    <div aria-hidden="true" id="depth"></div>
+    <div id="world"></div>
+  </main>
+
+  <footer id="atlasFooter">
+    <button id="prevStep" type="button">Précédent</button>
+    <div class="progressBlock" aria-live="polite">
+      <div id="positionLabel"></div>
+      <div class="progressLine" aria-hidden="true"><i id="progressFill"></i></div>
+      <small>Molette, flèches ou commandes pour naviguer</small>
+    </div>
+    <button id="nextStep" class="primary" type="button">Suivant</button>
+  </footer>
+
+  <button aria-expanded="false" aria-controls="nav" aria-label="Ouvrir le sommaire" class="hud" id="menuButton" type="button">Sommaire</button>
+  <button class="hud" hidden id="back" type="button">Reprendre le parcours</button>
+  <aside aria-label="Mini-carte du parcours" class="hud" id="map" hidden></aside>
+  <nav aria-label="Sommaire du parcours" hidden id="nav">
+    <button id="closeMenu" type="button">Fermer</button>
+    <h2>Parcours</h2>
+    <div id="navItems"></div>
+    <hr>
+    <a href="{% url 'public_explore' %}">Consulter les campagnes</a>
+    <a href="{% url 'documentation' %}">Bibliothèque documentaire</a>
+    <a href="https://maximecasalportfolio.vercel.app/">Portfolio personnel</a>
+  </nav>
+
+  <div id="screenStatus" class="sr-only" aria-live="polite"></div>
+  {{ spatial_data|json_script:"orivane-data" }}
+  <script src="{% static 'spatial/main.js' %}"></script>
+</body>
+</html>
